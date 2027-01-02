@@ -27,11 +27,16 @@ thead .sticky-col{z-index:20;background:#f8fafc}
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-base shadow">3P</div>
       <div><h1 class="font-bold text-slate-900 text-lg leading-tight">Máy Bay Nông Nghiệp 3P</h1><p class="text-xs text-slate-500">Đăng nhập Supabase Auth • Mini ERP</p></div>
     </div>
+    <div id="login-error-box" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 font-medium"></div>
     <form onsubmit="handleLogin(event)" class="space-y-4">
       <div><label class="block text-xs font-medium text-slate-600 mb-1">Email đăng nhập</label><input id="login-email" type="email" required autocomplete="username" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm"/></div>
       <div><label class="block text-xs font-medium text-slate-600 mb-1">Mật khẩu</label><input id="login-password" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm"/></div>
       <button id="btn-login" type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold rounded-xl text-sm">Đăng nhập</button>
     </form>
+    <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+      <span class="text-slate-400">UID Admin: 5e83103c...cf306</span>
+      <button type="button" onclick="clearAuthAndSessionCache(true)" class="text-rose-600 hover:underline font-medium">Xóa cache phiên cũ</button>
+    </div>
   </div>
 </div>
 
@@ -220,7 +225,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
             <button onclick="setTodayAttendance()" class="px-3 py-2 bg-slate-100 text-sm rounded-xl">Hôm nay</button>
             <button onclick="openGpsQrCheckinModal()" class="px-3.5 py-2 bg-emerald-600 text-white text-sm rounded-xl"><i class="fa-solid fa-location-crosshairs mr-1"></i>Chấm GPS / QR</button>
             <button onclick="openFingerprintImportModal()" class="px-3.5 py-2 bg-slate-800 text-white text-sm rounded-xl"><i class="fa-solid fa-fingerprint mr-1"></i>Nhập vân tay</button>
-            <button onclick="markAllPresent()" class="px-3 py-2 bg-brand-600 text-white text-sm rounded-xl"><i class="fa-solid fa-check-double mr-1"></i>Đủ công tất cả</button>
+            <button onclick="markAllPresent()" class="px-3.5 py-2 bg-brand-600 text-white text-sm rounded-xl"><i class="fa-solid fa-check-double mr-1"></i>Đủ công tất cả</button>
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr><th class="px-4 py-3 text-left">Nhân viên</th><th class="px-3 py-3 text-center">Ca / Kênh</th><th class="px-3 py-3 text-center">Trạng thái</th><th class="px-3 py-3 text-center">OT (giờ)</th><th class="px-3 py-3 text-left">Ghi chú</th><th class="px-4 py-3 text-center">Chi tiết</th></tr></thead><tbody id="attendance-day-body" class="divide-y divide-slate-100"></tbody></table></div></div>
@@ -265,7 +270,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
 
 <div id="modal-fingerprint" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-lg"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 class="font-semibold">Nhập log máy chấm công vân tay</h3><button onclick="closeModal('modal-fingerprint')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="p-6 space-y-4"><p class="text-xs text-slate-500">Mỗi dòng: <code>MA_NV,YYYY-MM-DD,HH:MM,MA_CA</code> (VD: <code>NV01,2027-01-02,07:55,HC</code>)</p><textarea id="fp-raw" rows="6" class="w-full px-3 py-2 border rounded-xl text-sm font-mono"></textarea><div class="flex justify-end gap-2"><button onclick="closeModal('modal-fingerprint')" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Hủy</button><button onclick="importFingerprintLogs()" class="px-4 py-2 bg-brand-600 text-white text-sm rounded-xl">Import</button></div></div></div></div>
 
-<div id="modal-shifts" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-xl"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 class="font-semibold">Quản lý ca làm việc</h3><button onclick="closeModal('modal-shifts')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="p-6 space-y-4"><form onsubmit="saveShift(event)" class="grid grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border"><input id="sh-code" required placeholder="Mã" class="px-2.5 py-2 border rounded-xl text-sm"/><input id="sh-name" required placeholder="Tên ca" class="px-2.5 py-2 border rounded-xl text-sm col-span-2"/><input id="sh-start" value="08:00" class="px-2 py-2 border rounded-xl text-sm"/><button type="submit" class="bg-brand-600 text-white text-sm rounded-xl">Thêm</button></form><div id="shifts-list" class="divide-y border rounded-xl text-sm"></div></div></div></div>
+<div id="modal-shifts" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-xl"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 class="font-semibold">Quản lý ca làm việc</h3><button onclick="closeModal('modal-shifts')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="p-6 space-y-4"><form onsubmit="saveShift(event)" class="grid grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border"><input id="sh-code" required placeholder="Mã" class="px-2.5 py-2 border rounded-xl text-sm"/><input id="sh-name" required placeholder="Tên ca" class="px-2.5 py-2 border rounded-xl text-sm col-span-2"/><input id="sh-start" value="08:00" class="px-2.5 py-2 border rounded-xl text-sm"/><button type="submit" class="bg-brand-600 text-white text-sm rounded-xl">Thêm</button></form><div id="shifts-list" class="divide-y border rounded-xl text-sm"></div></div></div></div>
 
 <div id="modal-tiers" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-xl"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 class="font-semibold">Chính sách hoa hồng theo bậc doanh số</h3><button onclick="closeModal('modal-tiers')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="p-6 space-y-4"><form onsubmit="saveTier(event)" class="grid grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border"><input id="tier-name" required placeholder="Tên mốc" class="px-2.5 py-2 border rounded-xl text-sm"/><input id="tier-min" type="number" required placeholder="DS tối thiểu" class="px-2.5 py-2 border rounded-xl text-sm"/><input id="tier-rate" type="number" step="0.1" required placeholder="% HH" class="px-2.5 py-2 border rounded-xl text-sm"/><button type="submit" class="bg-brand-600 text-white text-sm rounded-xl">Thêm</button></form><div id="tiers-list" class="divide-y border rounded-xl text-sm"></div></div></div></div>
 
@@ -289,7 +294,7 @@ const OFFLINE_CACHE_KEY='3p_offline_cache_v3';const OFFLINE_QUEUE_KEY='3p_offlin
 let currentUser=null,currentBranch='br-ct';
 let state={
   settings:{standardDays:26,otRate:1.5},
-  branches:[{id:'br-ct',code:'CN-CT',name:'Cần Thơ (Chính)',address:'Cần Thơ',status:'active',lat:10.0452,lng:105.7469,radius_m:150,qr_token:'QR_CN-CT'}],
+  branches:[{id:'br-ct',code:'CN-CT',name:'Kho Cần Thơ - Trung tâm',address:'68/15 Cách Mạng Tháng 8, Cái Khế, Ninh Kiều, Cần Thơ',status:'active',lat:10.0452,lng:105.7469,radius_m:150,qr_token:'QR_CN-CT'}],
   shifts:[{id:'sh-hc',code:'HC',name:'Hành chính',start_time:'08:00',end_time:'17:00',work_units:1},{id:'sh-s',code:'S',name:'Ca Sáng',start_time:'07:00',end_time:'12:00',work_units:0.5},{id:'sh-c',code:'C',name:'Ca Chiều',start_time:'13:00',end_time:'18:00',work_units:0.5}],
   shiftSchedules:{},
   commissionTiers:[{id:'tier-1',name:'Mốc 50M',min_revenue:50000000,rate_percent:1.5,active:true}],
@@ -328,9 +333,70 @@ function showToast(msg,type='success'){const c=document.getElementById('toast-co
 function setCloudStatus(text,tone='ok'){const b=document.getElementById('cloud-sync-badge');if(!b)return;const dot=tone==='saving'?'bg-amber-500 animate-pulse':tone==='offline'?'bg-rose-500':'bg-emerald-500';b.innerHTML=`<span class="w-1.5 h-1.5 rounded-full ${dot}"></span><span>${safeText(text)}</span>`;}
 function toggleSidebar(show){document.getElementById('sidebar').classList.toggle('-translate-x-full',!show);document.getElementById('sidebar-backdrop').classList.toggle('hidden',!show);}
 
-async function resolveProfileForUser(user){if(!user)return null;let role='staff',fullName=user.email||'User';if(isOnlineNow()){try{const{data}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();if(data){if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');role=data.role==='admin'?'admin':'staff';fullName=data.full_name||fullName;}}catch(e){if(e?.message?.includes('khóa'))throw e;}}const p={id:user.id,email:user.email||'',name:fullName,role};try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(p));}catch(_){}return p;}
-async function handleLogin(e){e.preventDefault();const email=document.getElementById('login-email').value.trim(),pw=document.getElementById('login-password').value;const{data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error){showToast(error.message,'error');return;}currentUser=await resolveProfileForUser(data.user);await enterApp();}
-async function logout(){try{await sb.auth.signOut();}catch(_){}currentUser=null;document.getElementById('app-shell').classList.add('hidden');document.getElementById('login-screen').classList.remove('hidden');}
+function setLoginError(msg=''){const box=document.getElementById('login-error-box');if(!box)return;if(!msg){box.textContent='';box.classList.add('hidden');return;}box.textContent=msg;box.classList.remove('hidden');}
+
+function clearAuthAndSessionCache(notify=false){
+  try{
+    localStorage.removeItem(PROFILE_CACHE_KEY);
+    localStorage.removeItem(OFFLINE_CACHE_KEY);
+    localStorage.removeItem(OFFLINE_QUEUE_KEY);
+    Object.keys(localStorage).forEach(k=>{if(k.startsWith('sb-')||k.includes('supabase.auth'))localStorage.removeItem(k);});
+    sessionStorage.clear();
+  }catch(_){}
+  if(notify){setLoginError('Đã xóa cache phiên cũ. Hãy đăng nhập lại.');showToast('Đã xóa cache phiên cũ','info');}
+}
+
+async function resolveProfileForUser(user){
+  if(!user)return null;
+  let role='staff',fullName=user.email||'User';
+  if(isOnlineNow()){
+    const{data,error}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();
+    if(error)throw new Error(`Không đọc được hồ sơ (RLS/profiles): ${error.message}`);
+    if(!data)throw new Error(`Tài khoản chưa có hồ sơ trong profiles (UID: ${user.id}).`);
+    if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');
+    role=data.role==='admin'?'admin':'staff';
+    fullName=data.full_name||fullName;
+  }else{
+    try{const cached=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||'null');if(cached?.id===user.id){role=cached.role||'staff';fullName=cached.name||fullName;}}catch(_){}
+  }
+  const p={id:user.id,email:user.email||'',name:fullName,role};
+  try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(p));}catch(_){}
+  return p;
+}
+
+async function handleLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-password').value;
+  const btn=document.getElementById('btn-login');
+  setLoginError('');
+  btn.disabled=true;
+  try{
+    const{data,error}=await sb.auth.signInWithPassword({email,password:pw});
+    if(error)throw error;
+    currentUser=await resolveProfileForUser(data.user);
+    await enterApp();
+  }catch(err){
+    const msg=err?.message||'Đăng nhập thất bại';
+    clearAuthAndSessionCache(false);
+    try{await sb.auth.signOut({scope:'local'});}catch(_){}
+    setLoginError(msg);
+    showToast(msg,'error');
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function logout(){
+  try{await sb.auth.signOut({scope:'local'});}catch(_){}
+  clearAuthAndSessionCache(false);
+  currentUser=null;
+  setLoginError('');
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('flex');
+  document.getElementById('login-screen').classList.remove('hidden');
+}
+
 function applyRolePermissions(){const admin=isAdmin();document.querySelectorAll('[data-role="admin"]').forEach(el=>el.classList.toggle('hidden',!admin));document.getElementById('current-user-label').textContent=currentUser?.name||currentUser?.email||'—';document.getElementById('current-role-badge').textContent=admin?'ADMIN':'NHÂN VIÊN';document.getElementById('pos-role-note').textContent=admin?'Toàn quyền':'Khóa sửa giá & HH';}
 function switchTab(tab){if(!isAdmin()&&tab!=='pos')tab='pos';currentTab=tab;document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));document.getElementById('tab-'+tab)?.classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(btn=>{const a=btn.dataset.tab===tab;btn.className=`nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${a?'bg-brand-600 text-white':'text-slate-300 hover:bg-slate-800'}`;});renderCurrentTab();if(window.innerWidth<1024)toggleSidebar(false);}
 function renderCurrentTab(){renderBranchSelect();if(currentTab==='pos'){renderPosProducts();renderPosCart();fillSalespersonSelects();updateOfflineUI();return;}if(!isAdmin()){switchTab('pos');return;}if(currentTab==='dashboard')renderDashboard();else if(currentTab==='inventory'){renderInventory();renderStockHistory();}else if(currentTab==='commissions'){fillSalespersonSelects();renderCommissions();}else if(currentTab==='employees'){renderEmployees();renderShiftSchedules();}else if(currentTab==='attendance')renderAttendanceDay();else if(currentTab==='calendar')renderCalendar();else if(currentTab==='payroll')renderPayroll();else if(currentTab==='history'){renderAuditLog();updateCloudSummary();}}
@@ -460,8 +526,8 @@ async function exportJSON(){const a=document.createElement('a');a.href=URL.creat
 async function importJSON(ev){const f=ev.target.files?.[0];if(f)JSON.parse(await f.text());showToast('Đã đọc file JSON');ev.target.value='';}
 function confirmAction(t,m,cb){document.getElementById('confirm-title').textContent=t;document.getElementById('confirm-message').textContent=m;pendingConfirmCallback=cb;openModal('modal-confirm');document.getElementById('confirm-ok').onclick=async()=>{closeModal('modal-confirm');if(pendingConfirmCallback)await pendingConfirmCallback();};}
 function onGlobalMonthChange(){currentMonth=document.getElementById('global-month').value;renderCurrentTab();}
-async function enterApp(){document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('app-shell').classList.add('flex');applyRolePermissions();await loadFromSupabase();syncConfigInputs();switchTab(isAdmin()?'dashboard':'pos');}
-async function init(){document.getElementById('global-month').value=currentMonth;document.getElementById('att-date').value=new Date().toISOString().slice(0,10);renderBranchSelect();try{const{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=await resolveProfileForUser(session.user);await enterApp();}}catch(_){}}
+async function enterApp(){setLoginError('');document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('app-shell').classList.add('flex');applyRolePermissions();await loadFromSupabase();syncConfigInputs();switchTab(isAdmin()?'dashboard':'pos');}
+async function init(){document.getElementById('global-month').value=currentMonth;document.getElementById('att-date').value=new Date().toISOString().slice(0,10);renderBranchSelect();try{const{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=await resolveProfileForUser(session.user);await enterApp();}}catch(err){clearAuthAndSessionCache(false);try{await sb.auth.signOut({scope:'local'});}catch(_){}setLoginError(err?.message||'Phiên cũ không hợp lệ, vui lòng đăng nhập lại.');}}
 init();
 </script>
 </body>
