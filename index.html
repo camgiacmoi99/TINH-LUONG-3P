@@ -489,17 +489,17 @@ async function handleLogin(e){
   const email=document.getElementById('login-email').value.trim();
   const pw=document.getElementById('login-password').value;
   const btn=document.getElementById('btn-login');
+  const prevBtnText=btn.textContent;
   setLoginError('');
   btn.disabled=true;
-  const prevBtnText=btn.textContent;
   btn.textContent='Đang đăng nhập...';
+  try{
     const{data,error}=await sb.auth.signInWithPassword({email,password:pw});
     if(error)throw error;
     currentUser=await resolveProfileForUser(data.user);
     await enterApp();
   }catch(err){
     const msg=err?.message||'Đăng nhập thất bại';
-    clearAuthAndSessionCache(false);
     try{await sb.auth.signOut({scope:'local'});}catch(_){}
     setLoginError(msg);
     showToast(msg,'error');
