@@ -83,7 +83,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
-          <i class="fa-solid fa-code-branch text-emerald-700 text-xs"></i>
+          <i class="fa-solid fa-warehouse text-emerald-700 text-xs"></i>
           <select id="global-branch" onchange="onGlobalBranchChange()" class="bg-transparent text-xs font-semibold text-emerald-900 focus:outline-none cursor-pointer"></select>
         </div>
         <div data-role="admin" class="hidden sm:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
@@ -148,8 +148,9 @@ thead .sticky-col{z-index:20;background:#f8fafc}
       <!-- INVENTORY -->
       <section id="tab-inventory" class="tab-content hidden space-y-5 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div><h3 class="font-semibold text-lg">Quản lý hàng hóa & kho</h3><p class="text-xs text-slate-400">Thuộc tính • ĐVT • Serial/IMEI • Lô/HSD • Nhập • Xuất hủy • Kiểm kho • Luân chuyển chi nhánh</p></div>
+          <div><h3 class="font-semibold text-lg">Quản lý hàng hóa & kho</h3><p class="text-xs text-slate-400">Danh sách kho • Thuộc tính • ĐVT • Serial/IMEI • Lô/HSD • Nhập • Xuất hủy • Kiểm kho • Luân chuyển</p></div>
           <div class="flex flex-wrap gap-2">
+            <button onclick="openBranchesModal()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-xl"><i class="fa-solid fa-warehouse mr-1"></i>Quản lý kho</button>
             <button onclick="openProductModal()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-xl"><i class="fa-solid fa-plus mr-1"></i>Thêm hàng</button>
             <button onclick="openStockModal('in')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl"><i class="fa-solid fa-arrow-down mr-1"></i>Nhập hàng</button>
             <button onclick="openStockModal('dispose')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl"><i class="fa-solid fa-trash-can mr-1"></i>Xuất hủy</button>
@@ -167,7 +168,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
           <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr>
             <th class="px-4 py-3 text-left">Mã</th><th class="px-4 py-3 text-left">Tên & Thuộc tính</th><th class="px-3 py-3 text-center">ĐVT</th>
             <th class="px-3 py-3 text-center">Theo dõi / Lô-HSD</th><th class="px-3 py-3 text-right">Giá vốn</th><th class="px-3 py-3 text-right">Giá bán</th>
-            <th class="px-3 py-3 text-center">Hoa hồng</th><th class="px-3 py-3 text-center">Tồn CN</th><th class="px-4 py-3 text-center">Sửa</th>
+            <th class="px-3 py-3 text-center">Hoa hồng</th><th class="px-3 py-3 text-center">Tồn kho</th><th class="px-4 py-3 text-center">Sửa</th>
           </tr></thead><tbody id="inventory-body" class="divide-y divide-slate-100"></tbody></table></div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -219,6 +220,30 @@ thead .sticky-col{z-index:20;background:#f8fafc}
   </div>
 </div>
 
+<!-- MODAL BRANCHES (TẠO / ĐỔI TÊN / TRẠNG THÁI / XÓA KHO) -->
+<div id="modal-branches" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b flex justify-between items-center">
+      <h3 class="font-semibold">Quản lý danh sách kho / chi nhánh</h3>
+      <button onclick="closeBranchesModal()" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <div class="p-6 space-y-5">
+      <form onsubmit="saveBranch(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5 bg-slate-50 p-3.5 rounded-xl border">
+        <input type="hidden" id="br-id"/>
+        <input id="br-code" required placeholder="Mã (VD: CN-NN)" class="px-3 py-2 border rounded-xl text-sm sm:col-span-2"/>
+        <input id="br-name" required placeholder="Tên kho" class="px-3 py-2 border rounded-xl text-sm sm:col-span-4"/>
+        <input id="br-address" placeholder="Địa chỉ" class="px-3 py-2 border rounded-xl text-sm sm:col-span-3"/>
+        <select id="br-status" class="px-3 py-2 border rounded-xl text-sm"><option value="active">Hoạt động</option><option value="inactive">Ngừng dùng</option></select>
+        <div class="flex gap-1.5 sm:col-span-2">
+          <button type="submit" class="flex-1 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-xl">Lưu</button>
+          <button type="button" onclick="resetBranchForm()" class="px-2.5 py-2 bg-slate-200 text-slate-700 text-xs rounded-xl">Mới</button>
+        </div>
+      </form>
+      <div id="branches-list" class="divide-y border rounded-xl overflow-hidden text-sm"></div>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL PRODUCT -->
 <div id="modal-product" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
   <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto">
@@ -254,7 +279,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
         <div><label class="text-xs text-slate-500">Giá bán *</label><input type="number" id="prod-price" required min="0" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
       </div>
       <div class="grid grid-cols-2 gap-4">
-        <div><label class="text-xs text-slate-500">Tồn chi nhánh hiện tại</label><input type="number" id="prod-stock" min="0" value="0" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
+        <div><label class="text-xs text-slate-500">Tồn kho hiện tại</label><input type="number" id="prod-stock" min="0" value="0" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
         <div><label class="text-xs text-slate-500">Tồn tối thiểu</label><input type="number" id="prod-minstock" min="0" value="0" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
       </div>
       <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-xl">Hủy</button><button type="submit" class="px-4 py-2 bg-brand-600 text-white text-sm rounded-xl">Lưu</button></div>
@@ -268,7 +293,7 @@ thead .sticky-col{z-index:20;background:#f8fafc}
     <div class="px-6 py-4 border-b flex justify-between items-center"><h3 id="stock-modal-title" class="font-semibold">Nhập hàng</h3><button onclick="closeStockModal()" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div>
     <div class="p-6 space-y-4">
       <div><label class="text-xs text-slate-500">Sản phẩm</label><select id="stock-product" onchange="onStockProductChange()" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"></select></div>
-      <div id="stock-target-branch-wrap" class="hidden"><label class="text-xs text-slate-500">Chi nhánh nhận hàng *</label><select id="stock-target-branch" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"></select></div>
+      <div id="stock-target-branch-wrap" class="hidden"><label class="text-xs text-slate-500">Kho nhận hàng *</label><select id="stock-target-branch" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"></select></div>
       <div class="grid grid-cols-2 gap-3">
         <div><label id="stock-qty-label" class="text-xs text-slate-500">Số lượng</label><input type="number" id="stock-qty" min="0" step="0.01" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
         <div id="stock-cost-wrap"><label class="text-xs text-slate-500">Đơn giá vốn</label><input type="number" id="stock-cost" min="0" value="0" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div>
@@ -302,7 +327,7 @@ const PROFILE_CACHE_KEY='3p_auth_profile_v1';
 
 let currentUser=null;
 let currentBranch='br-ct';
-let state={settings:{standardDays:26,otRate:1.5},branches:[{id:'br-ct',code:'CN-CT',name:'Cần Thơ (Chính)'},{id:'br-lh',code:'CN-LH',name:'Long Hưng'}],branchStocks:{},employees:[],attendance:{},closedPayroll:{},products:[],stockMovements:[],orders:[],orderItems:{}};
+let state={settings:{standardDays:26,otRate:1.5},branches:[{id:'br-ct',code:'CN-CT',name:'Cần Thơ (Chính)',address:'Cần Thơ',status:'active'},{id:'br-lh',code:'CN-LH',name:'Long Hưng',address:'Long Hưng, Cần Thơ',status:'active'}],branchStocks:{},employees:[],attendance:{},closedPayroll:{},products:[],stockMovements:[],orders:[],orderItems:{}};
 let auditCache=[],currentTab='pos',currentMonth=getCurrentMonthString(),posCart=[],cellEdit={empId:null,dateStr:null,status:'1'},stockModalType='in',pendingConfirmCallback=null,isSyncingOffline=false;
 
 function isAdmin(){return currentUser?.role==='admin';}
@@ -334,36 +359,82 @@ function saveOfflineQueue(q){try{localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.str
 function saveOfflineCache(){try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify({settings:state.settings,branches:state.branches,branchStocks:state.branchStocks,employees:state.employees,products:state.products}));}catch(_){}}
 function loadOfflineCache(){try{const raw=localStorage.getItem(OFFLINE_CACHE_KEY);if(!raw)return false;const c=JSON.parse(raw);if(c.settings)state.settings=c.settings;if(Array.isArray(c.branches)&&c.branches.length)state.branches=c.branches;if(c.branchStocks)state.branchStocks=c.branchStocks;if(Array.isArray(c.employees))state.employees=c.employees;if(Array.isArray(c.products))state.products=c.products;return true;}catch(_){return false;}}
 
+function getActiveBranches(){const active=state.branches.filter(b=>(b.status||'active')==='active');return active.length?active:state.branches;}
 function renderBranchSelect(){
   const sel=document.getElementById('global-branch');if(!sel)return;
-  sel.innerHTML=state.branches.map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');
-  if(!state.branches.some(b=>b.id===currentBranch))currentBranch=state.branches[0]?.id||'br-ct';
+  const list=getActiveBranches();
+  sel.innerHTML=list.map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');
+  if(!list.some(b=>b.id===currentBranch))currentBranch=list[0]?.id||'br-ct';
   sel.value=currentBranch;
 }
 function onGlobalBranchChange(){currentBranch=document.getElementById('global-branch').value;posCart=[];renderCurrentTab();}
 
-function updateOfflineUI(){
-  const queue=loadOfflineQueue();const online=isOnlineNow();
-  const badge=document.getElementById('offline-queue-badge');const cnt=document.getElementById('offline-queue-count');
-  if(badge&&cnt){cnt.textContent=`${queue.length} đơn offline`;badge.classList.toggle('hidden',queue.length===0&&online);badge.classList.toggle('inline-flex',queue.length>0||!online);}
-  const banner=document.getElementById('pos-offline-banner');const bannerText=document.getElementById('pos-offline-banner-text');
-  if(banner&&bannerText){banner.classList.toggle('hidden',online&&queue.length===0);bannerText.textContent=!online?`Đang mất Internet — POS vẫn bán bình thường (${queue.length} đơn chờ đồng bộ).`:`Đã có mạng — còn ${queue.length} đơn offline chờ đồng bộ lên máy chủ.`;}
-  if(!online)setCloudStatus(`Offline • ${queue.length} chờ`,'offline');
+function openBranchesModal(){if(!isAdmin())return;resetBranchForm();renderBranchesList();const m=document.getElementById('modal-branches');m.classList.remove('hidden');m.classList.add('flex');}
+function closeBranchesModal(){const m=document.getElementById('modal-branches');m.classList.add('hidden');m.classList.remove('flex');}
+function resetBranchForm(){document.getElementById('br-id').value='';document.getElementById('br-code').value='';document.getElementById('br-name').value='';document.getElementById('br-address').value='';document.getElementById('br-status').value='active';}
+function editBranch(id){const b=state.branches.find(x=>x.id===id);if(!b)return;document.getElementById('br-id').value=b.id;document.getElementById('br-code').value=b.code;document.getElementById('br-name').value=b.name;document.getElementById('br-address').value=b.address||'';document.getElementById('br-status').value=b.status||'active';}
+async function saveBranch(e){
+  e.preventDefault();if(!isAdmin())return;
+  const rawId=document.getElementById('br-id').value;
+  const code=document.getElementById('br-code').value.trim();
+  const name=document.getElementById('br-name').value.trim();
+  const address=document.getElementById('br-address').value.trim();
+  const status=document.getElementById('br-status').value||'active';
+  const id=rawId||uid('br');
+  const row={id,code,name,address,status};
+  setCloudStatus('Đang lưu kho...','saving');
+  const{error}=await sb.from('branches').upsert(row,{onConflict:'id'});
+  if(error){setCloudStatus('Lỗi','error');showToast(error.message,'error');return;}
+  const idx=state.branches.findIndex(x=>x.id===id);
+  if(idx>=0)state.branches[idx]={...state.branches[idx],...row};
+  else state.branches.push(row);
+  if(!rawId&&state.products.length){
+    const bsRows=state.products.map(p=>({id:`bs_${id}_${p.id}`,branch_id:id,product_id:p.id,stock_qty:0,updated_at:new Date().toISOString()}));
+    await sb.from('branch_stocks').upsert(bsRows,{onConflict:'branch_id,product_id'});
+    state.products.forEach(p=>{state.branchStocks[`${id}_${p.id}`]=0;});
+  }
+  saveOfflineCache();renderBranchSelect();renderBranchesList();resetBranchForm();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');
+  await addLog('Kho','Lưu kho/chi nhánh',`${code} - ${name} (${status})`);
+  showToast('Đã lưu kho!');
+}
+async function deleteBranch(id){
+  if(!isAdmin())return;
+  if(state.branches.length<=1){showToast('Phải giữ lại ít nhất 1 kho','error');return;}
+  const b=state.branches.find(x=>x.id===id);if(!b)return;
+  confirmAction('Xóa kho?',`Xóa kho "${b.name}"? Dữ liệu tồn gắn với kho này có thể bị xóa theo.`,async()=>{
+    const{error}=await sb.from('branches').delete().eq('id',id);
+    if(error){showToast(error.message,'error');return;}
+    state.branches=state.branches.filter(x=>x.id!==id);
+    if(currentBranch===id)currentBranch=getActiveBranches()[0]?.id||'br-ct';
+    saveOfflineCache();renderBranchSelect();renderBranchesList();renderCurrentTab();
+    await addLog('Kho','Xóa kho/chi nhánh',`${b.code} - ${b.name}`);
+    showToast('Đã xóa kho');
+  });
+}
+function renderBranchesList(){
+  const el=document.getElementById('branches-list');
+  el.innerHTML=state.branches.map(b=>`
+    <div class="px-4 py-3 flex items-center justify-between gap-3 bg-white">
+      <div>
+        <div class="font-semibold">${safeText(b.name)} <span class="text-xs font-normal text-slate-400">(${safeText(b.code)})</span> <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] ${(b.status||'active')==='active'?'bg-emerald-50 text-emerald-700':'bg-slate-100 text-slate-500'}">${(b.status||'active')==='active'?'Hoạt động':'Ngừng dùng'}</span></div>
+        <div class="text-xs text-slate-400">${safeText(b.address||'Chưa có địa chỉ')}</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="editBranch('${b.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-brand-50 text-brand-700">Sửa</button>
+        <button onclick="deleteBranch('${b.id}')" class="px-2.5 py-1 text-xs rounded-lg bg-rose-50 text-rose-600">Xóa</button>
+      </div>
+    </div>
+  `).join('');
 }
 
+function updateOfflineUI(){const queue=loadOfflineQueue();const online=isOnlineNow();const badge=document.getElementById('offline-queue-badge');const cnt=document.getElementById('offline-queue-count');if(badge&&cnt){cnt.textContent=`${queue.length} đơn offline`;badge.classList.toggle('hidden',queue.length===0&&online);badge.classList.toggle('inline-flex',queue.length>0||!online);}const banner=document.getElementById('pos-offline-banner');const bannerText=document.getElementById('pos-offline-banner-text');if(banner&&bannerText){banner.classList.toggle('hidden',online&&queue.length===0);bannerText.textContent=!online?`Đang mất Internet — POS vẫn bán bình thường (${queue.length} đơn chờ đồng bộ).`:`Đã có mạng — còn ${queue.length} đơn offline chờ đồng bộ lên máy chủ.`;}if(!online)setCloudStatus(`Offline • ${queue.length} chờ`,'offline');}
 function calcLineCommission(item){const qty=Number(item.qty)||0;const lineTotal=(Number(item.price??item.unit_price)||0)*qty;const type=(item.commissionType||item.commission_type||'percent')==='fixed'?'fixed':'percent';if(type==='fixed')return Math.max(0,(Number(item.commissionFixed??item.commission_fixed)??0)*qty);return Math.max(0,lineTotal*(Number(item.commissionRate??item.commission_rate)??0)/100);}
 function formatCommissionBadge(p){return(p.commissionType||'percent')==='fixed'?`<span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 font-medium">${formatMoney(p.commissionFixed||0)}/đv</span>`:`<span class="px-2 py-0.5 rounded-full text-xs bg-brand-50 text-brand-700 font-medium">${p.commissionRate||0}%</span>`;}
 function showToast(msg,type='success'){const c=document.getElementById('toast-container');const el=document.createElement('div');const colors={success:'bg-emerald-600',error:'bg-rose-600',info:'bg-slate-700',warn:'bg-amber-600'};el.className=`pointer-events-auto ${colors[type]||colors.info} text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg fade-in`;el.textContent=msg;c.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},3200);}
 function setCloudStatus(text,tone='ok'){const badge=document.getElementById('cloud-sync-badge');if(!badge)return;const styles={saving:{cls:'bg-amber-50 text-amber-700 border-amber-200',dot:'bg-amber-500 animate-pulse'},offline:{cls:'bg-rose-50 text-rose-700 border-rose-200',dot:'bg-rose-500'},ok:{cls:'bg-emerald-50 text-emerald-700 border-emerald-200',dot:'bg-emerald-500'},error:{cls:'bg-rose-50 text-rose-700 border-rose-200',dot:'bg-rose-500 animate-pulse'}};const st=styles[tone]||styles.ok;badge.className=`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${st.cls}`;badge.innerHTML=`<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span id="cloud-sync-text">${safeText(text)}</span>`;}
 function toggleSidebar(show){const s=document.getElementById('sidebar');const b=document.getElementById('sidebar-backdrop');if(show){s.classList.remove('-translate-x-full');b.classList.remove('hidden');}else{s.classList.add('-translate-x-full');b.classList.add('hidden');}}
 
-async function resolveProfileForUser(user){
-  if(!user)return null;let role='staff',fullName=user.email||'User';
-  if(isOnlineNow()){try{const{data,error}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();if(!error&&data){if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');role=data.role==='admin'?'admin':'staff';fullName=data.full_name||fullName;}}catch(err){if(err?.message?.includes('khóa'))throw err;}}
-  const profile={id:user.id,email:user.email||'',name:fullName,role};
-  try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(profile));}catch(_){}
-  return profile;
-}
+async function resolveProfileForUser(user){if(!user)return null;let role='staff',fullName=user.email||'User';if(isOnlineNow()){try{const{data,error}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();if(!error&&data){if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');role=data.role==='admin'?'admin':'staff';fullName=data.full_name||fullName;}}catch(err){if(err?.message?.includes('khóa'))throw err;}}const profile={id:user.id,email:user.email||'',name:fullName,role};try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(profile));}catch(_){}return profile;}
 async function handleLogin(e){e.preventDefault();const btn=document.getElementById('btn-login');const email=document.getElementById('login-email').value.trim();const password=document.getElementById('login-password').value;if(!isOnlineNow()){showToast('Cần có mạng để đăng nhập lần đầu.','warn');return;}if(btn)btn.disabled=true;try{const{data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=await resolveProfileForUser(data.user);await enterApp();}catch(err){showToast(err?.message||'Đăng nhập thất bại','error');}finally{if(btn)btn.disabled=false;}}
 async function logout(){try{await sb.auth.signOut();}catch(_){}currentUser=null;document.getElementById('login-password').value='';document.getElementById('app-shell').classList.add('hidden');document.getElementById('app-shell').classList.remove('flex');document.getElementById('login-screen').classList.remove('hidden');}
 
@@ -376,20 +447,12 @@ async function loadFromSupabase(){
   setCloudStatus('Đang tải...','saving');
   try{
     const admin=isAdmin();
-    const[brRes,bsRes,empRes,prodRes,ordRes,itemRes]=await Promise.all([
-      sb.from('branches').select('*').order('code'),
-      sb.from('branch_stocks').select('*'),
-      sb.from('employees').select('*').order('emp_code'),
-      sb.from('products').select('*').order('code'),
-      sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),
-      sb.from('order_items').select('*')
-    ]);
+    const[brRes,bsRes,empRes,prodRes,ordRes,itemRes]=await Promise.all([sb.from('branches').select('*').order('code'),sb.from('branch_stocks').select('*'),sb.from('employees').select('*').order('emp_code'),sb.from('products').select('*').order('code'),sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),sb.from('order_items').select('*')]);
     if(brRes.data?.length)state.branches=brRes.data;
     state.branchStocks={};(bsRes.data||[]).forEach(r=>{state.branchStocks[`${r.branch_id}_${r.product_id}`]=Number(r.stock_qty)||0;});
     state.employees=(empRes.data||[]).map(r=>({id:r.id,code:r.emp_code,name:r.full_name,role:r.department,salary:Number(r.base_salary)||0,allowance:Number(r.allowance)||0,leaveQuota:Number(r.leave_quota)??1,status:r.status||'active'}));
     state.products=(prodRes.data||[]).map(r=>({id:r.id,code:r.code,name:r.name,category:r.category,color:r.color||'',size:r.size||'',unit:r.unit||'Chiếc',trackingType:r.tracking_type||'none',lotCode:r.lot_code||'',expiryDate:r.expiry_date||'',cost:Number(r.cost_price)||0,price:Number(r.sell_price)||0,commissionType:r.commission_type==='fixed'?'fixed':'percent',commissionRate:Number(r.commission_rate)||0,commissionFixed:Number(r.commission_fixed)||0,stock:Number(r.stock_qty)||0,minStock:Number(r.min_stock)||0,status:r.status||'active'}));
     state.orders=ordRes.data||[];state.orderItems={};(itemRes.data||[]).forEach(it=>{if(!state.orderItems[it.order_id])state.orderItems[it.order_id]=[];state.orderItems[it.order_id].push(it);});
-
     if(admin){
       const[setRes,attRes,closedRes,logRes,movRes]=await Promise.all([sb.from('payroll_settings').select('*').eq('id','default').maybeSingle(),sb.from('attendance').select('*'),sb.from('closed_payroll').select('*'),sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(500),sb.from('stock_movements').select('*').order('created_at',{ascending:false}).limit(200)]);
       state.settings=setRes.data?{standardDays:Number(setRes.data.standard_days)||26,otRate:Number(setRes.data.ot_multiplier)||1.5}:{standardDays:26,otRate:1.5};
@@ -398,13 +461,8 @@ async function loadFromSupabase(){
       auditCache=(logRes.data||[]).map(r=>({id:r.id,ts:r.created_at,category:r.category,action:r.action,detail:r.details||''})).reverse();
       state.stockMovements=movRes.data||[];
     }
-
     const queue=loadOfflineQueue();
-    queue.forEach(q=>{
-      const br=q.order?.branch_id||'br-ct';
-      (q.items||[]).forEach(it=>{const p=state.products.find(x=>x.id===it.product_id);if(p&&p.category!=='Dịch vụ')setProductBranchStock(p,br,getProductBranchStock(p,br)-(Number(it.qty)||0));});
-      if(!state.orders.some(o=>o.id===q.order.id)){state.orders.unshift({...q.order,_offlinePending:true});state.orderItems[q.order.id]=q.items||[];}
-    });
+    queue.forEach(q=>{const br=q.order?.branch_id||'br-ct';(q.items||[]).forEach(it=>{const p=state.products.find(x=>x.id===it.product_id);if(p&&p.category!=='Dịch vụ')setProductBranchStock(p,br,getProductBranchStock(p,br)-(Number(it.qty)||0));});if(!state.orders.some(o=>o.id===q.order.id)){state.orders.unshift({...q.order,_offlinePending:true});state.orderItems[q.order.id]=q.items||[];}});
     renderBranchSelect();saveOfflineCache();setCloudStatus(`Supabase • ${formatTimeShort()}`,'ok');
   }catch(err){console.error(err);loadOfflineCache();renderBranchSelect();setCloudStatus('Offline / Lỗi','offline');showToast('Không tải được Cloud, đang dùng dữ liệu Offline.','warn');}
   updateOfflineUI();
@@ -420,246 +478,31 @@ function toggleProdTrackingFields(){const t=document.getElementById('prod-tracki
 function openProductModal(prod=null){if(!isAdmin())return;document.getElementById('product-modal-title').textContent=prod?'Sửa sản phẩm':'Thêm sản phẩm';document.getElementById('prod-id').value=prod?.id||'';document.getElementById('prod-code').value=prod?.code||'';document.getElementById('prod-name').value=prod?.name||'';document.getElementById('prod-category').value=prod?.category||'Khác';document.getElementById('prod-color').value=prod?.color||'';document.getElementById('prod-size').value=prod?.size||'';document.getElementById('prod-unit').value=prod?.unit||'Chiếc';document.getElementById('prod-tracking').value=prod?.trackingType||'none';document.getElementById('prod-lot').value=prod?.lotCode||'';document.getElementById('prod-expiry').value=prod?.expiryDate||'';toggleProdTrackingFields();document.getElementById('prod-comm-type').value=prod?.commissionType||'percent';document.getElementById('prod-commission').value=prod?.commissionRate??0;document.getElementById('prod-comm-fixed').value=prod?.commissionFixed??0;toggleProdCommFields();document.getElementById('prod-cost').value=prod?.cost??0;document.getElementById('prod-price').value=prod?.price??0;document.getElementById('prod-stock').value=prod?getProductBranchStock(prod,currentBranch):0;document.getElementById('prod-minstock').value=prod?.minStock??0;document.getElementById('modal-product').classList.remove('hidden');document.getElementById('modal-product').classList.add('flex');}
 function closeProductModal(){document.getElementById('modal-product').classList.add('hidden');document.getElementById('modal-product').classList.remove('flex');}
 
-async function saveProduct(e){
-  if(!isAdmin())return;e.preventDefault();
-  const id=document.getElementById('prod-id').value||uid('p');
-  const commType=document.getElementById('prod-comm-type').value==='fixed'?'fixed':'percent';
-  const commRate=parseFloat(document.getElementById('prod-commission').value)||0;
-  const commFixed=parseFloat(document.getElementById('prod-comm-fixed').value)||0;
-  const trackingType=document.getElementById('prod-tracking').value||'none';
-  const lotCode=document.getElementById('prod-lot').value.trim();
-  const expiryDate=document.getElementById('prod-expiry').value||null;
-  const stockQty=parseFloat(document.getElementById('prod-stock').value)||0;
-  const prod={id,code:document.getElementById('prod-code').value.trim(),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,color:document.getElementById('prod-color').value.trim(),size:document.getElementById('prod-size').value.trim(),unit:document.getElementById('prod-unit').value.trim()||'Chiếc',trackingType,lotCode,expiryDate:expiryDate||'',cost:parseFloat(document.getElementById('prod-cost').value)||0,price:parseFloat(document.getElementById('prod-price').value)||0,commissionType:commType,commissionRate:commType==='percent'?commRate:0,commissionFixed:commType==='fixed'?commFixed:0,stock:currentBranch==='br-ct'?stockQty:(state.products.find(x=>x.id===id)?.stock||0),minStock:parseFloat(document.getElementById('prod-minstock').value)||0,status:'active'};
-  setCloudStatus('Đang lưu sản phẩm...','saving');
-  const{error}=await sb.from('products').upsert({id:prod.id,code:prod.code,name:prod.name,category:prod.category,color:prod.color,size:prod.size,unit:prod.unit,tracking_type:prod.trackingType,lot_code:prod.lotCode,expiry_date:expiryDate,cost_price:prod.cost,sell_price:prod.price,commission_type:prod.commissionType,commission_rate:prod.commissionRate,commission_fixed:prod.commissionFixed,stock_qty:prod.stock,min_stock:prod.minStock,status:prod.status,updated_at:new Date().toISOString()});
-  if(error){setCloudStatus('Lỗi','error');showToast(error.message,'error');return;}
-  await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${prod.id}`,branch_id:currentBranch,product_id:prod.id,stock_qty:stockQty,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});
-  const idx=state.products.findIndex(p=>p.id===id);if(idx>=0)state.products[idx]=prod;else state.products.push(prod);
-  setProductBranchStock(prod,currentBranch,stockQty);
-  state.products.sort((a,b)=>a.code.localeCompare(b.code));
-  saveOfflineCache();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');
-  await addLog('Kho','Lưu sản phẩm',`${prod.code} • ${prod.unit} • ${prod.trackingType}`);
-  closeProductModal();renderInventory();showToast('Đã lưu sản phẩm!');
-}
+async function saveProduct(e){if(!isAdmin())return;e.preventDefault();const id=document.getElementById('prod-id').value||uid('p');const commType=document.getElementById('prod-comm-type').value==='fixed'?'fixed':'percent';const commRate=parseFloat(document.getElementById('prod-commission').value)||0;const commFixed=parseFloat(document.getElementById('prod-comm-fixed').value)||0;const trackingType=document.getElementById('prod-tracking').value||'none';const lotCode=document.getElementById('prod-lot').value.trim();const expiryDate=document.getElementById('prod-expiry').value||null;const stockQty=parseFloat(document.getElementById('prod-stock').value)||0;const prod={id,code:document.getElementById('prod-code').value.trim(),name:document.getElementById('prod-name').value.trim(),category:document.getElementById('prod-category').value,color:document.getElementById('prod-color').value.trim(),size:document.getElementById('prod-size').value.trim(),unit:document.getElementById('prod-unit').value.trim()||'Chiếc',trackingType,lotCode,expiryDate:expiryDate||'',cost:parseFloat(document.getElementById('prod-cost').value)||0,price:parseFloat(document.getElementById('prod-price').value)||0,commissionType:commType,commissionRate:commType==='percent'?commRate:0,commissionFixed:commType==='fixed'?commFixed:0,stock:currentBranch==='br-ct'?stockQty:(state.products.find(x=>x.id===id)?.stock||0),minStock:parseFloat(document.getElementById('prod-minstock').value)||0,status:'active'};setCloudStatus('Đang lưu sản phẩm...','saving');const{error}=await sb.from('products').upsert({id:prod.id,code:prod.code,name:prod.name,category:prod.category,color:prod.color,size:prod.size,unit:prod.unit,tracking_type:prod.trackingType,lot_code:prod.lotCode,expiry_date:expiryDate,cost_price:prod.cost,sell_price:prod.price,commission_type:prod.commissionType,commission_rate:prod.commissionRate,commission_fixed:prod.commissionFixed,stock_qty:prod.stock,min_stock:prod.minStock,status:prod.status,updated_at:new Date().toISOString()});if(error){setCloudStatus('Lỗi','error');showToast(error.message,'error');return;}await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${prod.id}`,branch_id:currentBranch,product_id:prod.id,stock_qty:stockQty,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});const idx=state.products.findIndex(p=>p.id===id);if(idx>=0)state.products[idx]=prod;else state.products.push(prod);setProductBranchStock(prod,currentBranch,stockQty);state.products.sort((a,b)=>a.code.localeCompare(b.code));saveOfflineCache();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');await addLog('Kho','Lưu sản phẩm',`${prod.code} • ${prod.unit} • ${prod.trackingType}`);closeProductModal();renderInventory();showToast('Đã lưu sản phẩm!');}
 
-function openStockModal(type){
-  if(!isAdmin())return;stockModalType=type;
-  const titles={in:'Nhập hàng',dispose:'Xuất hủy hàng',audit:'Kiểm kho & Cân bằng kho',transfer:'Luân chuyển giữa chi nhánh'};
-  document.getElementById('stock-modal-title').textContent=titles[type]||'Nghiệp vụ kho';
-  document.getElementById('stock-qty-label').textContent=type==='audit'?'Số lượng thực tế kiểm':'Số lượng';
-  document.getElementById('stock-cost-wrap').style.display=type==='in'?'block':'none';
-  document.getElementById('stock-target-branch-wrap').classList.toggle('hidden',type!=='transfer');
-  const tSel=document.getElementById('stock-target-branch');
-  tSel.innerHTML=state.branches.filter(b=>b.id!==currentBranch).map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');
-  const sel=document.getElementById('stock-product');
-  const prods=state.products.filter(p=>p.status==='active'&&p.category!=='Dịch vụ');
-  sel.innerHTML=prods.map(p=>`<option value="${p.id}">${p.code} - ${p.name} (tồn CN: ${getProductBranchStock(p,currentBranch)} ${p.unit})</option>`).join('');
-  document.getElementById('stock-qty').value='';document.getElementById('stock-cost').value=0;document.getElementById('stock-serials').value='';document.getElementById('stock-note').value='';
-  onStockProductChange();
-  document.getElementById('modal-stock').classList.remove('hidden');document.getElementById('modal-stock').classList.add('flex');
-}
-function onStockProductChange(){
-  const p=state.products.find(x=>x.id===document.getElementById('stock-product').value);
-  if(!p)return;
-  document.getElementById('stock-serial-wrap').classList.toggle('hidden',p.trackingType!=='serial');
-  document.getElementById('stock-lot-wrap').classList.toggle('hidden',p.trackingType!=='lot');
-  document.getElementById('stock-lot').value=p.lotCode||'';
-  document.getElementById('stock-expiry').value=p.expiryDate||'';
-  if(stockModalType==='audit')document.getElementById('stock-qty').value=getProductBranchStock(p,currentBranch);
-}
+function openStockModal(type){if(!isAdmin())return;stockModalType=type;const titles={in:'Nhập hàng',dispose:'Xuất hủy hàng',audit:'Kiểm kho & Cân bằng kho',transfer:'Luân chuyển giữa các kho'};document.getElementById('stock-modal-title').textContent=titles[type]||'Nghiệp vụ kho';document.getElementById('stock-qty-label').textContent=type==='audit'?'Số lượng thực tế kiểm':'Số lượng';document.getElementById('stock-cost-wrap').style.display=type==='in'?'block':'none';document.getElementById('stock-target-branch-wrap').classList.toggle('hidden',type!=='transfer');const tSel=document.getElementById('stock-target-branch');tSel.innerHTML=getActiveBranches().filter(b=>b.id!==currentBranch).map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');const sel=document.getElementById('stock-product');const prods=state.products.filter(p=>p.status==='active'&&p.category!=='Dịch vụ');sel.innerHTML=prods.map(p=>`<option value="${p.id}">${p.code} - ${p.name} (tồn kho: ${getProductBranchStock(p,currentBranch)} ${p.unit})</option>`).join('');document.getElementById('stock-qty').value='';document.getElementById('stock-cost').value=0;document.getElementById('stock-serials').value='';document.getElementById('stock-note').value='';onStockProductChange();document.getElementById('modal-stock').classList.remove('hidden');document.getElementById('modal-stock').classList.add('flex');}
+function onStockProductChange(){const p=state.products.find(x=>x.id===document.getElementById('stock-product').value);if(!p)return;document.getElementById('stock-serial-wrap').classList.toggle('hidden',p.trackingType!=='serial');document.getElementById('stock-lot-wrap').classList.toggle('hidden',p.trackingType!=='lot');document.getElementById('stock-lot').value=p.lotCode||'';document.getElementById('stock-expiry').value=p.expiryDate||'';if(stockModalType==='audit')document.getElementById('stock-qty').value=getProductBranchStock(p,currentBranch);}
 function closeStockModal(){document.getElementById('modal-stock').classList.add('hidden');document.getElementById('modal-stock').classList.remove('flex');}
 
-async function saveStockMovement(){
-  if(!isAdmin())return;
-  const prod=state.products.find(x=>x.id===document.getElementById('stock-product').value);if(!prod)return;
-  const serials=parseSerialList(document.getElementById('stock-serials').value);
-  let qty=parseFloat(document.getElementById('stock-qty').value);
-  if(prod.trackingType==='serial'&&serials.length>0&&stockModalType!=='audit')qty=serials.length;
-  if(isNaN(qty)||(stockModalType!=='audit'&&qty<=0)){showToast('Nhập số lượng hợp lệ','error');return;}
-  const cost=parseFloat(document.getElementById('stock-cost').value)||0;
-  const note=document.getElementById('stock-note').value.trim();
-  const lotCode=document.getElementById('stock-lot').value.trim();
-  const expiryDate=document.getElementById('stock-expiry').value||null;
-  const targetBranch=document.getElementById('stock-target-branch').value;
-  const curStock=getProductBranchStock(prod,currentBranch);
+async function saveStockMovement(){if(!isAdmin())return;const prod=state.products.find(x=>x.id===document.getElementById('stock-product').value);if(!prod)return;const serials=parseSerialList(document.getElementById('stock-serials').value);let qty=parseFloat(document.getElementById('stock-qty').value);if(prod.trackingType==='serial'&&serials.length>0&&stockModalType!=='audit')qty=serials.length;if(isNaN(qty)||(stockModalType!=='audit'&&qty<=0)){showToast('Nhập số lượng hợp lệ','error');return;}const cost=parseFloat(document.getElementById('stock-cost').value)||0;const note=document.getElementById('stock-note').value.trim();const lotCode=document.getElementById('stock-lot').value.trim();const expiryDate=document.getElementById('stock-expiry').value||null;const targetBranch=document.getElementById('stock-target-branch').value;const curStock=getProductBranchStock(prod,currentBranch);let nextStock=curStock,moveQty=qty;if(stockModalType==='in')nextStock=curStock+qty;else if(stockModalType==='dispose'){if(qty>curStock){showToast('Không đủ tồn để xuất hủy','error');return;}nextStock=curStock-qty;moveQty=-qty;}else if(stockModalType==='audit'){nextStock=Math.max(0,qty);moveQty=nextStock-curStock;}else if(stockModalType==='transfer'){if(!targetBranch){showToast('Chọn kho nhận','error');return;}if(qty>curStock){showToast('Không đủ tồn để luân chuyển','error');return;}nextStock=curStock-qty;moveQty=-qty;}setCloudStatus('Đang cập nhật kho...','saving');await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${prod.id}`,branch_id:currentBranch,product_id:prod.id,stock_qty:nextStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});if(currentBranch==='br-ct')await sb.from('products').update({stock_qty:nextStock,updated_at:new Date().toISOString()}).eq('id',prod.id);if(stockModalType==='transfer'&&targetBranch){const dstStock=getProductBranchStock(prod,targetBranch)+qty;await sb.from('branch_stocks').upsert({id:`bs_${targetBranch}_${prod.id}`,branch_id:targetBranch,product_id:prod.id,stock_qty:dstStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});setProductBranchStock(prod,targetBranch,dstStock);if(targetBranch==='br-ct')await sb.from('products').update({stock_qty:dstStock,updated_at:new Date().toISOString()}).eq('id',prod.id);}setProductBranchStock(prod,currentBranch,nextStock);if(prod.trackingType==='serial'&&serials.length){const newStatus=stockModalType==='dispose'?'disposed':stockModalType==='transfer'?'transferred':'in_stock';const brForSerial=stockModalType==='transfer'?targetBranch:currentBranch;await sb.from('product_serials').upsert(serials.map(sn=>({id:`sn_${prod.id}_${sn}`,product_id:prod.id,branch_id:brForSerial,serial_number:sn,lot_code:lotCode,expiry_date:expiryDate,status:newStatus,updated_at:new Date().toISOString()})),{onConflict:'product_id,serial_number'});}if(prod.trackingType==='lot'&&(lotCode||expiryDate)){prod.lotCode=lotCode;prod.expiryDate=expiryDate||'';await sb.from('products').update({lot_code:lotCode,expiry_date:expiryDate}).eq('id',prod.id);}const movRow={id:uid('m'),product_id:prod.id,product_code:prod.code,product_name:prod.name,branch_id:currentBranch,target_branch_id:stockModalType==='transfer'?targetBranch:'',type:stockModalType,qty:moveQty,unit_cost:cost,serials_text:serials.join(', '),lot_code:lotCode,expiry_date:expiryDate,note,ref_type:'warehouse',ref_id:'',created_at:new Date().toISOString()};const{error}=await sb.from('stock_movements').insert([movRow]);if(error){setCloudStatus('Lỗi','error');showToast(error.message,'error');return;}state.stockMovements.unshift(movRow);saveOfflineCache();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');await addLog('Kho',document.getElementById('stock-modal-title').textContent,`${prod.code} • ${moveQty>0?'+':''}${moveQty} ${prod.unit}`);closeStockModal();renderInventory();renderStockHistory();showToast('Đã cập nhật nghiệp vụ kho!');}
 
-  let nextStock=curStock,moveQty=qty;
-  if(stockModalType==='in')nextStock=curStock+qty;
-  else if(stockModalType==='dispose'){if(qty>curStock){showToast('Không đủ tồn để xuất hủy','error');return;}nextStock=curStock-qty;moveQty=-qty;}
-  else if(stockModalType==='audit'){nextStock=Math.max(0,qty);moveQty=nextStock-curStock;}
-  else if(stockModalType==='transfer'){if(!targetBranch){showToast('Chọn chi nhánh nhận','error');return;}if(qty>curStock){showToast('Không đủ tồn để luân chuyển','error');return;}nextStock=curStock-qty;moveQty=-qty;}
-
-  setCloudStatus('Đang cập nhật kho...','saving');
-  await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${prod.id}`,branch_id:currentBranch,product_id:prod.id,stock_qty:nextStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});
-  if(currentBranch==='br-ct')await sb.from('products').update({stock_qty:nextStock,updated_at:new Date().toISOString()}).eq('id',prod.id);
-
-  if(stockModalType==='transfer'&&targetBranch){
-    const dstStock=getProductBranchStock(prod,targetBranch)+qty;
-    await sb.from('branch_stocks').upsert({id:`bs_${targetBranch}_${prod.id}`,branch_id:targetBranch,product_id:prod.id,stock_qty:dstStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});
-    setProductBranchStock(prod,targetBranch,dstStock);
-    if(targetBranch==='br-ct')await sb.from('products').update({stock_qty:dstStock,updated_at:new Date().toISOString()}).eq('id',prod.id);
-  }
-  setProductBranchStock(prod,currentBranch,nextStock);
-
-  if(prod.trackingType==='serial'&&serials.length){
-    const newStatus=stockModalType==='dispose'?'disposed':stockModalType==='transfer'?'transferred':'in_stock';
-    const brForSerial=stockModalType==='transfer'?targetBranch:currentBranch;
-    const rows=serials.map(sn=>({id:`sn_${prod.id}_${sn}`,product_id:prod.id,branch_id:brForSerial,serial_number:sn,lot_code:lotCode,expiry_date:expiryDate,status:newStatus,updated_at:new Date().toISOString()}));
-    await sb.from('product_serials').upsert(rows,{onConflict:'product_id,serial_number'});
-  }
-  if(prod.trackingType==='lot'&&(lotCode||expiryDate)){
-    prod.lotCode=lotCode;prod.expiryDate=expiryDate||'';
-    await sb.from('products').update({lot_code:lotCode,expiry_date:expiryDate}).eq('id',prod.id);
-  }
-
-  const movRow={id:uid('m'),product_id:prod.id,product_code:prod.code,product_name:prod.name,branch_id:currentBranch,target_branch_id:stockModalType==='transfer'?targetBranch:'',type:stockModalType,qty:moveQty,unit_cost:cost,serials_text:serials.join(', '),lot_code:lotCode,expiry_date:expiryDate,note,ref_type:'warehouse',ref_id:'',created_at:new Date().toISOString()};
-  const{error}=await sb.from('stock_movements').insert([movRow]);
-  if(error){setCloudStatus('Lỗi','error');showToast(error.message,'error');return;}
-  state.stockMovements.unshift(movRow);
-  saveOfflineCache();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');
-  await addLog('Kho',document.getElementById('stock-modal-title').textContent,`${prod.code} • ${moveQty>0?'+':''}${moveQty} ${prod.unit}`);
-  closeStockModal();renderInventory();renderStockHistory();showToast('Đã cập nhật nghiệp vụ kho!');
-}
-
-function renderInventory(){
-  const q=(document.getElementById('inv-search')?.value||'').toLowerCase();
-  const cat=document.getElementById('inv-cat')?.value||'';
-  const trk=document.getElementById('inv-tracking')?.value||'';
-  const stockF=document.getElementById('inv-stock-filter')?.value||'';
-  let list=state.products.filter(p=>p.status==='active');
-  if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size,p.lotCode].some(v=>(v||'').toLowerCase().includes(q)));
-  if(cat)list=list.filter(p=>p.category===cat);
-  if(trk)list=list.filter(p=>p.trackingType===trk);
-  if(stockF==='low')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=p.minStock);
-  if(stockF==='out')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=0);
-  const tbody=document.getElementById('inventory-body');
-  if(!list.length){tbody.innerHTML=`<tr><td colspan="9" class="px-5 py-8 text-center text-slate-400">Không có sản phẩm</td></tr>`;return;}
-  tbody.innerHTML=list.map(p=>{
-    const st=getProductBranchStock(p,currentBranch);
-    const low=p.category!=='Dịch vụ'&&st<=p.minStock;
-    const attrs=[p.color,p.size].filter(Boolean).join(' • ');
-    const trkHtml=p.trackingType==='serial'?'<span class="px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700">Serial/IMEI</span>':p.trackingType==='lot'?`<span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700">Lô: ${safeText(p.lotCode||'-')}</span>${p.expiryDate?`<div class="text-[10px] text-slate-400">HSD: ${safeText(p.expiryDate)}</div>`:''}`:'<span class="text-xs text-slate-400">Thường</span>';
-    return`<tr class="hover:bg-slate-50/70 ${low?'bg-amber-50/50':''}"><td class="px-4 py-3 font-medium">${safeText(p.code)}</td><td class="px-4 py-3"><div class="font-medium">${safeText(p.name)}</div><div class="text-[11px] text-slate-400">${safeText(p.category)}${attrs?' • '+safeText(attrs):''}</div></td><td class="px-3 py-3 text-center text-xs">${safeText(p.unit)}</td><td class="px-3 py-3 text-center">${trkHtml}</td><td class="px-3 py-3 text-right">${formatMoney(p.cost)}</td><td class="px-3 py-3 text-right font-medium">${formatMoney(p.price)}</td><td class="px-3 py-3 text-center">${formatCommissionBadge(p)}</td><td class="px-3 py-3 text-center font-semibold ${low?'text-amber-600':''}">${p.category==='Dịch vụ'?'∞':st}</td><td class="px-4 py-3 text-center"><button onclick="openProductModal(state.products.find(x=>x.id==='${p.id}'))" class="text-brand-600 p-1.5"><i class="fa-solid fa-pen"></i></button></td></tr>`;
-  }).join('');
-}
-function renderStockHistory(){
-  const el=document.getElementById('stock-history');const list=state.stockMovements.slice(0,50);
-  if(!list.length){el.innerHTML='<p class="px-5 py-6 text-center text-slate-400 text-sm">Chưa có lịch sử</p>';return;}
-  const labels={in:'Nhập hàng',out:'Xuất',dispose:'Xuất hủy',audit:'Kiểm kho',transfer:'Luân chuyển',sale:'Bán POS'};
-  el.innerHTML=list.map(m=>{
-    const t=new Date(m.created_at);const timeStr=`${String(t.getDate()).padStart(2,'0')}/${String(t.getMonth()+1).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-    const brName=state.branches.find(b=>b.id===m.branch_id)?.code||m.branch_id||'';
-    const dstName=m.target_branch_id?` → ${state.branches.find(b=>b.id===m.target_branch_id)?.code||m.target_branch_id}`:'';
-    return`<div class="px-5 py-2.5 flex flex-wrap items-center gap-2"><span class="text-[11px] text-slate-400 w-20 shrink-0">${timeStr}</span><span class="text-xs px-2 py-0.5 rounded bg-slate-100">${labels[m.type]||m.type}</span><span class="text-xs text-slate-500">${safeText(brName+dstName)}</span><span class="flex-1 truncate text-sm font-medium">${safeText(m.product_name||m.product_code)}</span>${m.serials_text?`<span class="text-[11px] text-indigo-600">SN: ${safeText(m.serials_text)}</span>`:''}<span class="font-semibold ${m.qty>=0?'text-emerald-600':'text-rose-600'}">${m.qty>0?'+':''}${m.qty}</span></div>`;
-  }).join('');
-}
+function renderInventory(){const q=(document.getElementById('inv-search')?.value||'').toLowerCase();const cat=document.getElementById('inv-cat')?.value||'';const trk=document.getElementById('inv-tracking')?.value||'';const stockF=document.getElementById('inv-stock-filter')?.value||'';let list=state.products.filter(p=>p.status==='active');if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size,p.lotCode].some(v=>(v||'').toLowerCase().includes(q)));if(cat)list=list.filter(p=>p.category===cat);if(trk)list=list.filter(p=>p.trackingType===trk);if(stockF==='low')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=p.minStock);if(stockF==='out')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=0);const tbody=document.getElementById('inventory-body');if(!list.length){tbody.innerHTML=`<tr><td colspan="9" class="px-5 py-8 text-center text-slate-400">Không có sản phẩm</td></tr>`;return;}tbody.innerHTML=list.map(p=>{const st=getProductBranchStock(p,currentBranch);const low=p.category!=='Dịch vụ'&&st<=p.minStock;const attrs=[p.color,p.size].filter(Boolean).join(' • ');const trkHtml=p.trackingType==='serial'?'<span class="px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700">Serial/IMEI</span>':p.trackingType==='lot'?`<span class="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700">Lô: ${safeText(p.lotCode||'-')}</span>${p.expiryDate?`<div class="text-[10px] text-slate-400">HSD: ${safeText(p.expiryDate)}</div>`:''}`:'<span class="text-xs text-slate-400">Thường</span>';return`<tr class="hover:bg-slate-50/70 ${low?'bg-amber-50/50':''}"><td class="px-4 py-3 font-medium">${safeText(p.code)}</td><td class="px-4 py-3"><div class="font-medium">${safeText(p.name)}</div><div class="text-[11px] text-slate-400">${safeText(p.category)}${attrs?' • '+safeText(attrs):''}</div></td><td class="px-3 py-3 text-center text-xs">${safeText(p.unit)}</td><td class="px-3 py-3 text-center">${trkHtml}</td><td class="px-3 py-3 text-right">${formatMoney(p.cost)}</td><td class="px-3 py-3 text-right font-medium">${formatMoney(p.price)}</td><td class="px-3 py-3 text-center">${formatCommissionBadge(p)}</td><td class="px-3 py-3 text-center font-semibold ${low?'text-amber-600':''}">${p.category==='Dịch vụ'?'∞':st}</td><td class="px-4 py-3 text-center"><button onclick="openProductModal(state.products.find(x=>x.id==='${p.id}'))" class="text-brand-600 p-1.5"><i class="fa-solid fa-pen"></i></button></td></tr>`;}).join('');}
+function renderStockHistory(){const el=document.getElementById('stock-history');const list=state.stockMovements.slice(0,50);if(!list.length){el.innerHTML='<p class="px-5 py-6 text-center text-slate-400 text-sm">Chưa có lịch sử</p>';return;}const labels={in:'Nhập hàng',out:'Xuất',dispose:'Xuất hủy',audit:'Kiểm kho',transfer:'Luân chuyển',sale:'Bán POS'};el.innerHTML=list.map(m=>{const t=new Date(m.created_at);const timeStr=`${String(t.getDate()).padStart(2,'0')}/${String(t.getMonth()+1).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;const brName=state.branches.find(b=>b.id===m.branch_id)?.code||m.branch_id||'';const dstName=m.target_branch_id?` → ${state.branches.find(b=>b.id===m.target_branch_id)?.code||m.target_branch_id}`:'';return`<div class="px-5 py-2.5 flex flex-wrap items-center gap-2"><span class="text-[11px] text-slate-400 w-20 shrink-0">${timeStr}</span><span class="text-xs px-2 py-0.5 rounded bg-slate-100">${labels[m.type]||m.type}</span><span class="text-xs text-slate-500">${safeText(brName+dstName)}</span><span class="flex-1 truncate text-sm font-medium">${safeText(m.product_name||m.product_code)}</span>${m.serials_text?`<span class="text-[11px] text-indigo-600">SN: ${safeText(m.serials_text)}</span>`:''}<span class="font-semibold ${m.qty>=0?'text-emerald-600':'text-rose-600'}">${m.qty>0?'+':''}${m.qty}</span></div>`;}).join('');}
 
 function fillSalespersonSelects(){const opts=state.employees.filter(e=>e.status==='active').map(e=>`<option value="${e.id}">${e.code} - ${e.name}</option>`).join('');['pos-salesperson','comm-salesperson'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;if(id==='comm-salesperson')el.innerHTML='<option value="">Tất cả nhân viên</option>'+opts;else el.innerHTML=opts||'<option value="">Chưa có NV</option>';if(cur)el.value=cur;});}
-function renderPosProducts(){
-  const q=(document.getElementById('pos-search')?.value||'').toLowerCase();const cat=document.getElementById('pos-cat-filter')?.value||'';
-  let list=state.products.filter(p=>p.status==='active');
-  if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size].some(v=>(v||'').toLowerCase().includes(q)));
-  if(cat)list=list.filter(p=>p.category===cat);
-  const grid=document.getElementById('pos-product-grid');if(!list.length){grid.innerHTML='<p class="col-span-full text-center text-slate-400 py-10">Không tìm thấy sản phẩm</p>';return;}
-  grid.innerHTML=list.map(p=>{
-    const st=getProductBranchStock(p,currentBranch);const outOfStock=p.category!=='Dịch vụ'&&st<=0;
-    const attrs=[p.color,p.size].filter(Boolean).join(' • ');
-    return`<button onclick="${outOfStock?'':`addToCart('${p.id}')`}" class="text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:shadow-md transition-all ${outOfStock?'opacity-50 cursor-not-allowed':''}"><div class="text-xs text-slate-400 mb-0.5">${safeText(p.code)}</div><div class="font-medium text-sm text-slate-800 line-clamp-2 min-h-[2.5rem]">${safeText(p.name)}</div>${attrs?`<div class="text-[10px] text-slate-400 truncate">${safeText(attrs)}</div>`:''}<div class="mt-2 flex justify-between items-end"><span class="font-bold text-brand-600 text-sm">${formatMoney(p.price)}</span><span class="text-[10px] text-slate-400">${p.category!=='Dịch vụ'?'Tồn: '+st+' '+p.unit:'Dịch vụ'}</span></div></button>`;
-  }).join('');
-}
-function addToCart(productId){
-  const p=state.products.find(x=>x.id===productId);if(!p)return;
-  const st=getProductBranchStock(p,currentBranch);
-  if(p.category!=='Dịch vụ'&&st<=0){showToast('Hết hàng tại chi nhánh này','error');return;}
-  const exist=posCart.find(c=>c.productId===productId);
-  if(exist){if(p.category!=='Dịch vụ'&&exist.qty>=st){showToast('Không đủ tồn kho','error');return;}exist.qty+=1;}
-  else posCart.push({productId:p.id,code:p.code,name:p.name,category:p.category,unit:p.unit||'Chiếc',trackingType:p.trackingType||'none',lotCode:p.lotCode||'',expiryDate:p.expiryDate||'',serialsText:'',price:p.price,cost:p.cost,commissionType:p.commissionType||'percent',commissionRate:p.commissionRate||0,commissionFixed:p.commissionFixed||0,qty:1});
-  renderPosCart();
-}
+function renderPosProducts(){const q=(document.getElementById('pos-search')?.value||'').toLowerCase();const cat=document.getElementById('pos-cat-filter')?.value||'';let list=state.products.filter(p=>p.status==='active');if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size].some(v=>(v||'').toLowerCase().includes(q)));if(cat)list=list.filter(p=>p.category===cat);const grid=document.getElementById('pos-product-grid');if(!list.length){grid.innerHTML='<p class="col-span-full text-center text-slate-400 py-10">Không tìm thấy sản phẩm</p>';return;}grid.innerHTML=list.map(p=>{const st=getProductBranchStock(p,currentBranch);const outOfStock=p.category!=='Dịch vụ'&&st<=0;const attrs=[p.color,p.size].filter(Boolean).join(' • ');return`<button onclick="${outOfStock?'':`addToCart('${p.id}')`}" class="text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-brand-400 hover:shadow-md transition-all ${outOfStock?'opacity-50 cursor-not-allowed':''}"><div class="text-xs text-slate-400 mb-0.5">${safeText(p.code)}</div><div class="font-medium text-sm text-slate-800 line-clamp-2 min-h-[2.5rem]">${safeText(p.name)}</div>${attrs?`<div class="text-[10px] text-slate-400 truncate">${safeText(attrs)}</div>`:''}<div class="mt-2 flex justify-between items-end"><span class="font-bold text-brand-600 text-sm">${formatMoney(p.price)}</span><span class="text-[10px] text-slate-400">${p.category!=='Dịch vụ'?'Tồn: '+st+' '+p.unit:'Dịch vụ'}</span></div></button>`;}).join('');}
+function addToCart(productId){const p=state.products.find(x=>x.id===productId);if(!p)return;const st=getProductBranchStock(p,currentBranch);if(p.category!=='Dịch vụ'&&st<=0){showToast('Hết hàng tại kho này','error');return;}const exist=posCart.find(c=>c.productId===productId);if(exist){if(p.category!=='Dịch vụ'&&exist.qty>=st){showToast('Không đủ tồn kho','error');return;}exist.qty+=1;}else posCart.push({productId:p.id,code:p.code,name:p.name,category:p.category,unit:p.unit||'Chiếc',trackingType:p.trackingType||'none',lotCode:p.lotCode||'',expiryDate:p.expiryDate||'',serialsText:'',price:p.price,cost:p.cost,commissionType:p.commissionType||'percent',commissionRate:p.commissionRate||0,commissionFixed:p.commissionFixed||0,qty:1});renderPosCart();}
 function updateCartQty(idx,qty){qty=parseFloat(qty)||0;if(qty<=0)posCart.splice(idx,1);else{const p=state.products.find(x=>x.id===posCart[idx].productId);const st=p?getProductBranchStock(p,currentBranch):Infinity;if(p&&p.category!=='Dịch vụ'&&qty>st){showToast('Không đủ tồn','error');return;}posCart[idx].qty=qty;}renderPosCart();}
 function updateCartSerials(idx,val){posCart[idx].serialsText=val;}
 function updateCartCommType(idx,type){if(!isAdmin())return;posCart[idx].commissionType=type==='fixed'?'fixed':'percent';renderPosCart();}
 function updateCartCommValue(idx,val){if(!isAdmin())return;const num=Math.max(0,parseFloat(val)||0);if(posCart[idx].commissionType==='fixed')posCart[idx].commissionFixed=num;else posCart[idx].commissionRate=num;renderPosCart();}
 function removeCartItem(idx){posCart.splice(idx,1);renderPosCart();}
 
-function renderPosCart(){
-  const admin=isAdmin();const el=document.getElementById('pos-cart-items');
-  if(!posCart.length){el.innerHTML='<p class="text-center text-slate-400 text-sm py-6">Giỏ hàng trống</p>';}
-  else{
-    el.innerHTML=posCart.map((c,i)=>{
-      const lineTotal=c.price*c.qty;const comm=calcLineCommission(c);const isFixed=(c.commissionType||'percent')==='fixed';const val=isFixed?(c.commissionFixed||0):(c.commissionRate||0);
-      return`<div class="border border-slate-100 rounded-xl p-2.5 space-y-1.5">
-        <div class="flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><div class="text-sm font-medium truncate">${safeText(c.name)}</div><div class="text-[10px] text-slate-400">${safeText(c.code)} • ${safeText(c.unit)}</div></div><button onclick="removeCartItem(${i})" class="text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="flex items-center gap-2 text-xs"><input type="number" min="0.01" step="0.01" value="${c.qty}" onchange="updateCartQty(${i},this.value)" class="w-16 px-1.5 py-1 border rounded-lg text-center"/><span class="text-slate-400">× ${formatMoney(c.price)}</span><span class="ml-auto font-medium">${formatMoney(lineTotal)}</span></div>
-        ${c.trackingType==='serial'?`<input type="text" value="${safeText(c.serialsText||'')}" onchange="updateCartSerials(${i},this.value)" placeholder="Nhập Serial/IMEI xuất (cách nhau dấu phẩy)..." class="w-full px-2 py-1 border border-indigo-200 rounded-lg text-[11px]"/>`:''}
-        <div class="flex items-center gap-1.5 text-xs">
-          <select ${admin?'':'disabled'} onchange="updateCartCommType(${i},this.value)" class="px-1.5 py-1 border rounded-lg text-[11px] bg-slate-50 disabled:opacity-60"><option value="percent" ${!isFixed?'selected':''}>HH %</option><option value="fixed" ${isFixed?'selected':''}>HH ₫/đv</option></select>
-          <input type="number" ${admin?'':'disabled'} min="0" step="${isFixed?'1000':'0.1'}" value="${val}" onchange="updateCartCommValue(${i},this.value)" class="w-24 px-1.5 py-1 border rounded-lg text-right text-brand-600 font-medium disabled:opacity-60"/>
-          <span class="text-brand-600 ml-auto font-semibold">${formatMoney(comm)}</span>
-        </div>
-      </div>`;
-    }).join('');
-  }
-  const subtotal=posCart.reduce((s,c)=>s+c.price*c.qty,0);
-  const discInput=document.getElementById('pos-discount');if(discInput){discInput.disabled=!admin;if(!admin)discInput.value=0;}
-  const discount=admin?(parseFloat(discInput?.value)||0):0;const total=Math.max(0,subtotal-discount);const commission=posCart.reduce((s,c)=>s+calcLineCommission(c),0);
-  document.getElementById('pos-subtotal').textContent=formatMoney(subtotal);document.getElementById('pos-total').textContent=formatMoney(total);document.getElementById('pos-commission').textContent=formatMoney(commission);
-}
+function renderPosCart(){const admin=isAdmin();const el=document.getElementById('pos-cart-items');if(!posCart.length){el.innerHTML='<p class="text-center text-slate-400 text-sm py-6">Giỏ hàng trống</p>';}else{el.innerHTML=posCart.map((c,i)=>{const lineTotal=c.price*c.qty;const comm=calcLineCommission(c);const isFixed=(c.commissionType||'percent')==='fixed';const val=isFixed?(c.commissionFixed||0):(c.commissionRate||0);return`<div class="border border-slate-100 rounded-xl p-2.5 space-y-1.5"><div class="flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><div class="text-sm font-medium truncate">${safeText(c.name)}</div><div class="text-[10px] text-slate-400">${safeText(c.code)} • ${safeText(c.unit)}</div></div><button onclick="removeCartItem(${i})" class="text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button></div><div class="flex items-center gap-2 text-xs"><input type="number" min="0.01" step="0.01" value="${c.qty}" onchange="updateCartQty(${i},this.value)" class="w-16 px-1.5 py-1 border rounded-lg text-center"/><span class="text-slate-400">× ${formatMoney(c.price)}</span><span class="ml-auto font-medium">${formatMoney(lineTotal)}</span></div>${c.trackingType==='serial'?`<input type="text" value="${safeText(c.serialsText||'')}" onchange="updateCartSerials(${i},this.value)" placeholder="Nhập Serial/IMEI xuất (cách nhau dấu phẩy)..." class="w-full px-2 py-1 border border-indigo-200 rounded-lg text-[11px]"/>`:''}<div class="flex items-center gap-1.5 text-xs"><select ${admin?'':'disabled'} onchange="updateCartCommType(${i},this.value)" class="px-1.5 py-1 border rounded-lg text-[11px] bg-slate-50 disabled:opacity-60"><option value="percent" ${!isFixed?'selected':''}>HH %</option><option value="fixed" ${isFixed?'selected':''}>HH ₫/đv</option></select><input type="number" ${admin?'':'disabled'} min="0" step="${isFixed?'1000':'0.1'}" value="${val}" onchange="updateCartCommValue(${i},this.value)" class="w-24 px-1.5 py-1 border rounded-lg text-right text-brand-600 font-medium disabled:opacity-60"/><span class="text-brand-600 ml-auto font-semibold">${formatMoney(comm)}</span></div></div>`;}).join('');}const subtotal=posCart.reduce((s,c)=>s+c.price*c.qty,0);const discInput=document.getElementById('pos-discount');if(discInput){discInput.disabled=!admin;if(!admin)discInput.value=0;}const discount=admin?(parseFloat(discInput?.value)||0):0;const total=Math.max(0,subtotal-discount);const commission=posCart.reduce((s,c)=>s+calcLineCommission(c),0);document.getElementById('pos-subtotal').textContent=formatMoney(subtotal);document.getElementById('pos-total').textContent=formatMoney(total);document.getElementById('pos-commission').textContent=formatMoney(commission);}
 
-async function pushOrderPayloadToSupabase(payload){
-  const{order,items}=payload;
-  const{error:e1}=await sb.from('orders').upsert([order],{onConflict:'id'});if(e1)throw e1;
-  if(items?.length){const{error:e2}=await sb.from('order_items').upsert(items,{onConflict:'id'});if(e2)throw e2;}
-  const brId=order.branch_id||'br-ct';
-  for(const it of (items||[])){
-    const p=state.products.find(x=>x.id===it.product_id);if(!p||p.category==='Dịch vụ')continue;
-    const movId=`m_${order.id}_${it.product_id}`;
-    const{data:existingMov}=await sb.from('stock_movements').select('id').eq('id',movId).maybeSingle();
-    if(!existingMov){
-      const{data:bsRow}=await sb.from('branch_stocks').select('stock_qty').eq('branch_id',brId).eq('product_id',it.product_id).maybeSingle();
-      const baseStock=bsRow?Number(bsRow.stock_qty)||0:getProductBranchStock(p,brId);
-      const newStock=Math.max(0,baseStock-(Number(it.qty)||0));
-      await sb.from('branch_stocks').upsert({id:`bs_${brId}_${it.product_id}`,branch_id:brId,product_id:it.product_id,stock_qty:newStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});
-      if(brId==='br-ct')await sb.from('products').update({stock_qty:newStock,updated_at:new Date().toISOString()}).eq('id',it.product_id);
-      const serials=parseSerialList(it.serials_text||'');
-      if(serials.length){await sb.from('product_serials').upsert(serials.map(sn=>({id:`sn_${it.product_id}_${sn}`,product_id:it.product_id,branch_id:brId,serial_number:sn,status:'sold',ref_order_id:order.id,updated_at:new Date().toISOString()})),{onConflict:'product_id,serial_number'});}
-      await sb.from('stock_movements').insert([{id:movId,product_id:it.product_id,product_code:it.product_code,product_name:it.product_name,branch_id:brId,type:'sale',qty:-(Number(it.qty)||0),unit_cost:Number(it.cost_price)||0,serials_text:it.serials_text||'',note:`Đơn ${order.order_code}`,ref_type:'order',ref_id:order.id,created_at:order.created_at}]);
-    }
-  }
-}
-
-async function syncOfflineQueue(showResultToast=true){
-  if(isSyncingOffline||!isOnlineNow())return;const queue=loadOfflineQueue();if(!queue.length){updateOfflineUI();return;}
-  isSyncingOffline=true;setCloudStatus(`Đang đồng bộ ${queue.length} đơn...`,'saving');
-  const remaining=[];let synced=0;
-  for(const payload of queue){try{await pushOrderPayloadToSupabase(payload);synced++;}catch(err){console.warn(err);remaining.push(payload);}}
-  saveOfflineQueue(remaining);isSyncingOffline=false;
-  if(synced>0){await addLog('Offline Sync','Đồng bộ đơn hàng',`${synced} đơn offline -> Supabase`);await loadFromSupabase();renderCurrentTab();if(showResultToast)showToast(`Đã đồng bộ ${synced} đơn offline!`);}
-  else if(showResultToast)showToast('Chưa thể đồng bộ, sẽ thử lại khi có mạng.','warn');
-  updateOfflineUI();
-}
-
-async function checkoutPos(){
-  if(!posCart.length){showToast('Giỏ hàng trống','error');return;}
-  const salespersonId=document.getElementById('pos-salesperson').value;if(!salespersonId){showToast('Chọn nhân viên bán','error');return;}
-  const sp=state.employees.find(e=>e.id===salespersonId);
-  const customer=document.getElementById('pos-customer').value.trim();const phone=document.getElementById('pos-phone').value.trim();
-  const discount=isAdmin()?(parseFloat(document.getElementById('pos-discount').value)||0):0;
-  const subtotal=posCart.reduce((s,c)=>s+c.price*c.qty,0);const total=Math.max(0,subtotal-discount);
-  for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(p&&p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<c.qty){showToast(`Không đủ tồn tại CN: ${p.name}`,'error');return;}}
-  const btn=document.getElementById('btn-checkout');if(btn)btn.disabled=true;
-  const orderId=uid('o');const orderCode='DH'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);const nowIso=new Date().toISOString();
-  const orderRow={id:orderId,order_code:orderCode,branch_id:currentBranch,customer_name:customer,customer_phone:phone,salesperson_id:salespersonId,salesperson_name:sp?.name||'',subtotal,discount,total_amount:total,paid_amount:total,status:'completed',notes:'',created_at:nowIso};
-  const itemRows=posCart.map(c=>{const lineTotal=c.price*c.qty;const commType=(c.commissionType||'percent')==='fixed'?'fixed':'percent';const commAmount=calcLineCommission(c);return{id:uid('oi'),order_id:orderId,product_id:c.productId,product_code:c.code,product_name:c.name,category:c.category,qty:c.qty,unit_price:c.price,cost_price:c.cost,commission_type:commType,commission_rate:commType==='percent'?(Number(c.commissionRate)||0):0,commission_fixed:commType==='fixed'?(Number(c.commissionFixed)||0):0,commission_amount:commAmount,line_total:lineTotal,serials_text:c.serialsText||''};});
-  const payload={order:orderRow,items:itemRows,queuedAt:nowIso};
-  const applyLocal=()=>{for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(!p||p.category==='Dịch vụ')continue;setProductBranchStock(p,currentBranch,getProductBranchStock(p,currentBranch)-c.qty);state.stockMovements.unshift({id:uid('m'),product_id:p.id,product_code:p.code,product_name:p.name,branch_id:currentBranch,type:'sale',qty:-c.qty,serials_text:c.serialsText||'',created_at:nowIso});}state.orders.unshift(orderRow);state.orderItems[orderId]=itemRows;posCart=[];document.getElementById('pos-discount').value=0;document.getElementById('pos-customer').value='';document.getElementById('pos-phone').value='';saveOfflineCache();renderPosCart();renderPosProducts();};
-  if(!isOnlineNow()){const q=loadOfflineQueue();q.push(payload);saveOfflineQueue(q);applyLocal();await addLog('Offline','Lưu đơn chờ đồng bộ',`${orderCode} • ${formatMoney(total)}`);showToast(`Mất mạng: đã lưu đơn ${orderCode} Offline.`,'warn');if(btn)btn.disabled=false;return;}
-  setCloudStatus('Đang tạo đơn...','saving');
-  try{await pushOrderPayloadToSupabase(payload);applyLocal();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');await addLog('Bán hàng','Tạo đơn hàng',`${orderCode} • ${formatMoney(total)}`);showToast(`Đã tạo đơn ${orderCode}!`);}
-  catch(err){const q=loadOfflineQueue();q.push(payload);saveOfflineQueue(q);applyLocal();setCloudStatus('Offline / Chờ sync','offline');showToast(`Lỗi kết nối: đã đưa đơn ${orderCode} vào hàng đợi Offline.`,'warn');}
-  finally{if(btn)btn.disabled=false;updateOfflineUI();}
-}
+async function pushOrderPayloadToSupabase(payload){const{order,items}=payload;const{error:e1}=await sb.from('orders').upsert([order],{onConflict:'id'});if(e1)throw e1;if(items?.length){const{error:e2}=await sb.from('order_items').upsert(items,{onConflict:'id'});if(e2)throw e2;}const brId=order.branch_id||'br-ct';for(const it of (items||[])){const p=state.products.find(x=>x.id===it.product_id);if(!p||p.category==='Dịch vụ')continue;const movId=`m_${order.id}_${it.product_id}`;const{data:existingMov}=await sb.from('stock_movements').select('id').eq('id',movId).maybeSingle();if(!existingMov){const{data:bsRow}=await sb.from('branch_stocks').select('stock_qty').eq('branch_id',brId).eq('product_id',it.product_id).maybeSingle();const baseStock=bsRow?Number(bsRow.stock_qty)||0:getProductBranchStock(p,brId);const newStock=Math.max(0,baseStock-(Number(it.qty)||0));await sb.from('branch_stocks').upsert({id:`bs_${brId}_${it.product_id}`,branch_id:brId,product_id:it.product_id,stock_qty:newStock,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});if(brId==='br-ct')await sb.from('products').update({stock_qty:newStock,updated_at:new Date().toISOString()}).eq('id',it.product_id);const serials=parseSerialList(it.serials_text||'');if(serials.length){await sb.from('product_serials').upsert(serials.map(sn=>({id:`sn_${it.product_id}_${sn}`,product_id:it.product_id,branch_id:brId,serial_number:sn,status:'sold',ref_order_id:order.id,updated_at:new Date().toISOString()})),{onConflict:'product_id,serial_number'});}await sb.from('stock_movements').insert([{id:movId,product_id:it.product_id,product_code:it.product_code,product_name:it.product_name,branch_id:brId,type:'sale',qty:-(Number(it.qty)||0),unit_cost:Number(it.cost_price)||0,serials_text:it.serials_text||'',note:`Đơn ${order.order_code}`,ref_type:'order',ref_id:order.id,created_at:order.created_at}]);}}}
+async function syncOfflineQueue(showResultToast=true){if(isSyncingOffline||!isOnlineNow())return;const queue=loadOfflineQueue();if(!queue.length){updateOfflineUI();return;}isSyncingOffline=true;setCloudStatus(`Đang đồng bộ ${queue.length} đơn...`,'saving');const remaining=[];let synced=0;for(const payload of queue){try{await pushOrderPayloadToSupabase(payload);synced++;}catch(err){console.warn(err);remaining.push(payload);}}saveOfflineQueue(remaining);isSyncingOffline=false;if(synced>0){await addLog('Offline Sync','Đồng bộ đơn hàng',`${synced} đơn offline -> Supabase`);await loadFromSupabase();renderCurrentTab();if(showResultToast)showToast(`Đã đồng bộ ${synced} đơn offline!`);}else if(showResultToast)showToast('Chưa thể đồng bộ, sẽ thử lại khi có mạng.','warn');updateOfflineUI();}
+async function checkoutPos(){if(!posCart.length){showToast('Giỏ hàng trống','error');return;}const salespersonId=document.getElementById('pos-salesperson').value;if(!salespersonId){showToast('Chọn nhân viên bán','error');return;}const sp=state.employees.find(e=>e.id===salespersonId);const customer=document.getElementById('pos-customer').value.trim();const phone=document.getElementById('pos-phone').value.trim();const discount=isAdmin()?(parseFloat(document.getElementById('pos-discount').value)||0):0;const subtotal=posCart.reduce((s,c)=>s+c.price*c.qty,0);const total=Math.max(0,subtotal-discount);for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(p&&p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<c.qty){showToast(`Không đủ tồn tại kho: ${p.name}`,'error');return;}}const btn=document.getElementById('btn-checkout');if(btn)btn.disabled=true;const orderId=uid('o');const orderCode='DH'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);const nowIso=new Date().toISOString();const orderRow={id:orderId,order_code:orderCode,branch_id:currentBranch,customer_name:customer,customer_phone:phone,salesperson_id:salespersonId,salesperson_name:sp?.name||'',subtotal,discount,total_amount:total,paid_amount:total,status:'completed',notes:'',created_at:nowIso};const itemRows=posCart.map(c=>{const lineTotal=c.price*c.qty;const commType=(c.commissionType||'percent')==='fixed'?'fixed':'percent';const commAmount=calcLineCommission(c);return{id:uid('oi'),order_id:orderId,product_id:c.productId,product_code:c.code,product_name:c.name,category:c.category,qty:c.qty,unit_price:c.price,cost_price:c.cost,commission_type:commType,commission_rate:commType==='percent'?(Number(c.commissionRate)||0):0,commission_fixed:commType==='fixed'?(Number(c.commissionFixed)||0):0,commission_amount:commAmount,line_total:lineTotal,serials_text:c.serialsText||''};});const payload={order:orderRow,items:itemRows,queuedAt:nowIso};const applyLocal=()=>{for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(!p||p.category==='Dịch vụ')continue;setProductBranchStock(p,currentBranch,getProductBranchStock(p,currentBranch)-c.qty);state.stockMovements.unshift({id:uid('m'),product_id:p.id,product_code:p.code,product_name:p.name,branch_id:currentBranch,type:'sale',qty:-c.qty,serials_text:c.serialsText||'',created_at:nowIso});}state.orders.unshift(orderRow);state.orderItems[orderId]=itemRows;posCart=[];document.getElementById('pos-discount').value=0;document.getElementById('pos-customer').value='';document.getElementById('pos-phone').value='';saveOfflineCache();renderPosCart();renderPosProducts();};if(!isOnlineNow()){const q=loadOfflineQueue();q.push(payload);saveOfflineQueue(q);applyLocal();await addLog('Offline','Lưu đơn chờ đồng bộ',`${orderCode} • ${formatMoney(total)}`);showToast(`Mất mạng: đã lưu đơn ${orderCode} Offline.`,'warn');if(btn)btn.disabled=false;return;}setCloudStatus('Đang tạo đơn...','saving');try{await pushOrderPayloadToSupabase(payload);applyLocal();setCloudStatus(`Đã lưu ${formatTimeShort()}`,'ok');await addLog('Bán hàng','Tạo đơn hàng',`${orderCode} • ${formatMoney(total)}`);showToast(`Đã tạo đơn ${orderCode}!`);}catch(err){const q=loadOfflineQueue();q.push(payload);saveOfflineQueue(q);applyLocal();setCloudStatus('Offline / Chờ sync','offline');showToast(`Lỗi kết nối: đã đưa đơn ${orderCode} vào hàng đợi Offline.`,'warn');}finally{if(btn)btn.disabled=false;updateOfflineUI();}}
 
 function getMonthCompletedOrders(){const start=currentMonth+'-01',end=currentMonth+'-31T23:59:59';return state.orders.filter(o=>o.status==='completed'&&o.created_at>=start&&o.created_at<=end);}
 function getEmployeeMonthCommission(empId,month=currentMonth){const start=month+'-01',end=month+'-31T23:59:59';return state.orders.filter(o=>o.status==='completed'&&o.salesperson_id===empId&&o.created_at>=start&&o.created_at<=end).reduce((sum,o)=>sum+(state.orderItems[o.id]||[]).reduce((s,it)=>s+(Number(it.commission_amount)||0),0),0);}
@@ -699,7 +542,7 @@ function exportPayrollCSV(){const emps=state.employees.filter(e=>e.status==='act
 
 function renderAuditLog(){const list=document.getElementById('audit-list');const items=auditCache.slice().reverse().slice(0,150);if(!items.length){list.innerHTML='<p class="text-slate-400 text-center py-6">Chưa có hoạt động</p>';return;}list.innerHTML=items.map(item=>{const t=new Date(item.ts);const timeStr=`${String(t.getDate()).padStart(2,'0')}/${String(t.getMonth()+1).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;return`<div class="flex gap-3 py-2 border-b border-slate-50"><div class="text-[11px] text-slate-400 w-16 shrink-0">${timeStr}</div><div class="min-w-0 flex-1"><div class="text-xs font-medium">${safeText(item.action)}</div><div class="text-[11px] text-slate-400 truncate">${safeText(item.detail)}</div></div><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 h-fit">${safeText(item.category)}</span></div>`;}).join('');}
 async function clearAuditLogs(){if(!isAdmin())return;confirmAction('Xóa toàn bộ log?','Không thể hoàn tác.',async()=>{await sb.from('audit_log').delete().gt('id',0);auditCache=[];renderAuditLog();showToast('Đã xóa log');});}
-function updateCloudSummary(){const el=document.getElementById('cloud-data-summary');if(el)el.innerHTML=`CN: <b>${state.branches.length}</b> • NV: <b>${state.employees.length}</b> • SP: <b>${state.products.length}</b> • Đơn: <b>${state.orders.length}</b> • Chờ sync: <b>${loadOfflineQueue().length}</b>`;}
+function updateCloudSummary(){const el=document.getElementById('cloud-data-summary');if(el)el.innerHTML=`Kho: <b>${state.branches.length}</b> • NV: <b>${state.employees.length}</b> • SP: <b>${state.products.length}</b> • Đơn: <b>${state.orders.length}</b> • Chờ sync: <b>${loadOfflineQueue().length}</b>`;}
 async function exportJSON(){const data={exportedAt:new Date().toISOString(),branches:state.branches,branchStocks:state.branchStocks,settings:state.settings,employees:state.employees,products:state.products,orders:state.orders,orderItems:state.orderItems,offlineQueue:loadOfflineQueue()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=`3P-MiniERP-Backup-${new Date().toISOString().slice(0,10)}.json`;a.click();showToast('Đã xuất backup!');}
 async function importJSON(ev){const file=ev.target.files?.[0];if(!file)return;try{JSON.parse(await file.text());showToast('Đã đọc file JSON hợp lệ.','info');}catch(err){showToast('Lỗi file: '+err.message,'error');}ev.target.value='';}
 
@@ -707,24 +550,13 @@ function confirmAction(title,message,callback){document.getElementById('confirm-
 function closeConfirm(){document.getElementById('modal-confirm').classList.add('hidden');document.getElementById('modal-confirm').classList.remove('flex');pendingConfirmCallback=null;}
 function onGlobalMonthChange(){currentMonth=document.getElementById('global-month').value;renderCurrentTab();}
 
-async function enterApp(){
-  document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('app-shell').classList.add('flex');
-  document.getElementById('loading-overlay').classList.remove('hidden');document.getElementById('loading-overlay').classList.add('flex');
-  applyRolePermissions();await loadFromSupabase();if(isOnlineNow()&&loadOfflineQueue().length>0)await syncOfflineQueue(true);
-  syncConfigInputs();document.getElementById('loading-overlay').classList.add('hidden');document.getElementById('loading-overlay').classList.remove('flex');
-  switchTab(isAdmin()?'dashboard':'pos');
-}
+async function enterApp(){document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('app-shell').classList.add('flex');document.getElementById('loading-overlay').classList.remove('hidden');document.getElementById('loading-overlay').classList.add('flex');applyRolePermissions();await loadFromSupabase();if(isOnlineNow()&&loadOfflineQueue().length>0)await syncOfflineQueue(true);syncConfigInputs();document.getElementById('loading-overlay').classList.add('hidden');document.getElementById('loading-overlay').classList.remove('flex');switchTab(isAdmin()?'dashboard':'pos');}
 
 window.addEventListener('online',async()=>{showToast('Đã có mạng — đang đồng bộ đơn offline...','info');await syncOfflineQueue(true);});
 window.addEventListener('offline',()=>{updateOfflineUI();showToast('Đã mất Internet — chuyển sang chế độ Offline.','warn');});
 setInterval(()=>{if(currentUser&&isOnlineNow()&&loadOfflineQueue().length>0)syncOfflineQueue(false);},30000);
 
-async function init(){
-  document.getElementById('global-month').value=currentMonth;document.getElementById('att-date').value=new Date().toISOString().slice(0,10);
-  renderBranchSelect();updateOfflineUI();
-  try{const{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=await resolveProfileForUser(session.user);await enterApp();return;}}catch(_){}
-  if(!isOnlineNow()){try{const cachedProfile=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||'null');if(cachedProfile?.role){currentUser=cachedProfile;await enterApp();}}catch(_){}}
-}
+async function init(){document.getElementById('global-month').value=currentMonth;document.getElementById('att-date').value=new Date().toISOString().slice(0,10);renderBranchSelect();updateOfflineUI();try{const{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=await resolveProfileForUser(session.user);await enterApp();return;}}catch(_){}if(!isOnlineNow()){try{const cachedProfile=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||'null');if(cachedProfile?.role){currentUser=cachedProfile;await enterApp();}}catch(_){}}}
 init();
 </script>
 </body>
