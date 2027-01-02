@@ -468,24 +468,45 @@ function clearAuthAndSessionCache(notify=false){
 
 async function resolveProfileForUser(user){
   if(!user)return null;
-  let role='staff',fullName=user.email||'User';
+  let cached=null;
+  try{
+    const raw=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||'null');
+    if(raw?.id===user.id)cached=raw;
+  }catch(_){}
+  let role=cached?.role==='admin'?'admin':'staff';
+  let fullName=cached?.name||user.email||'User';
+  let fetchedOk=false;
   if(isOnlineNow()){
-    const{data,error}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();
-    if(error)throw new Error(`Không đọc được hồ sơ (RLS/profiles): ${error.message}`);
-    if(!data)throw new Error(`Tài khoản chưa có hồ sơ trong profiles (UID: ${user.id}).`);
-    if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');
-    role=data.role==='admin'?'admin':'staff';
-    fullName=data.full_name||fullName;
-  }else{
-    try{const cached=JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY)||'null');if(cached?.id===user.id){role=cached.role||'staff';fullName=cached.name||fullName;}}catch(_){}
+    try{
+      const{data,error}=await sb.from('profiles').select('full_name,role,status').eq('id',user.id).maybeSingle();
+      if(!error&&data){
+        if(data.status==='inactive')throw new Error('Tài khoản đã bị khóa.');
+        role=data.role==='admin'?'admin':'staff';
+        fullName=data.full_name||fullName;
+        fetchedOk=true;
+      }else if(error){
+        console.warn('resolveProfileForUser fallback:',error.message);
+      }
+    }catch(err){
+      if(err?.message==='Tài khoản đã bị khóa.')throw err;
+      console.warn('resolveProfileForUser exception fallback:',err?.message||err);
+    }
   }
   const p={id:user.id,email:user.email||'',name:fullName,role};
-  try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(p));}catch(_){}
+  if(fetchedOk||!cached){
+    try{localStorage.setItem(PROFILE_CACHE_KEY,JSON.stringify(p));}catch(_){}
+  }
   return p;
 }
 
 async function handleLogin(e){
   e.preventDefault();
+  if(!isOnlineNow()){
+    const msg='Không có kết nối mạng, vui lòng kiểm tra Internet trước khi đăng nhập.';
+    setLoginError(msg);
+    showToast(msg,'error');
+    return;
+  }
   const email=document.getElementById('login-email').value.trim();
   const pw=document.getElementById('login-password').value;
   const btn=document.getElementById('btn-login');
