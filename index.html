@@ -491,7 +491,8 @@ async function handleLogin(e){
   const btn=document.getElementById('btn-login');
   setLoginError('');
   btn.disabled=true;
-  try{
+  const prevBtnText=btn.textContent;
+  btn.textContent='Đang đăng nhập...';
     const{data,error}=await sb.auth.signInWithPassword({email,password:pw});
     if(error)throw error;
     currentUser=await resolveProfileForUser(data.user);
@@ -504,6 +505,7 @@ async function handleLogin(e){
     showToast(msg,'error');
   }finally{
     btn.disabled=false;
+    btn.textContent=prevBtnText||'Đăng nhập';
   }
 }
 
@@ -966,7 +968,17 @@ async function exportJSON(){const a=document.createElement('a');a.href=URL.creat
 async function importJSON(ev){const f=ev.target.files?.[0];if(f)JSON.parse(await f.text());showToast('Đã đọc file JSON');ev.target.value='';}
 function confirmAction(t,m,cb){document.getElementById('confirm-title').textContent=t;document.getElementById('confirm-message').textContent=m;pendingConfirmCallback=cb;openModal('modal-confirm');document.getElementById('confirm-ok').onclick=async()=>{closeModal('modal-confirm');if(pendingConfirmCallback)await pendingConfirmCallback();};}
 function onGlobalMonthChange(){currentMonth=document.getElementById('global-month').value;renderCurrentTab();}
-async function enterApp(){setLoginError('');document.getElementById('login-screen').classList.add('hidden');document.getElementById('app-shell').classList.remove('hidden');document.getElementById('app-shell').classList.add('flex');applyRolePermissions();await loadFromSupabase();syncConfigInputs();switchTab(isAdmin()?'dashboard':'pos');}
+async function enterApp(){
+  setLoginError('');
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  document.getElementById('app-shell').classList.add('flex');
+  applyRolePermissions();
+  try{await loadFromSupabase();}catch(err){console.error(err);showToast('Lỗi tải dữ liệu Cloud: '+(err?.message||err),'warn');}
+  syncConfigInputs();
+  const target=isAdmin()?'dashboard':(hasPerm('dashboard.view')?'dashboard':'pos');
+  switchTab(target);
+}
 async function init(){document.getElementById('global-month').value=currentMonth;document.getElementById('att-date').value=new Date().toISOString().slice(0,10);renderBranchSelect();try{const{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=await resolveProfileForUser(session.user);await enterApp();}}catch(err){clearAuthAndSessionCache(false);try{await sb.auth.signOut({scope:'local'});}catch(_){}setLoginError(err?.message||'Phiên cũ không hợp lệ, vui lòng đăng nhập lại.');}}
 init();
 </script>
