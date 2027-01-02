@@ -55,16 +55,16 @@ thead .sticky-col{z-index:20;background:#f8fafc}
       <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
     </div>
     <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-      <button data-tab="dashboard" data-role="admin" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Tổng quan</span></button>
+      <button data-tab="dashboard" data-role="admin" data-perm="dashboard.view" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Tổng quan</span></button>
       <button data-tab="pos" data-role="all" onclick="switchTab('pos')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-cash-register w-5 text-center"></i><span>Bán hàng (POS)</span></button>
-      <button data-tab="inventory" data-role="admin" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Quản lý kho</span></button>
-      <button data-tab="commissions" data-role="admin" onclick="switchTab('commissions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-percent w-5 text-center"></i><span>Hoa hồng & Đơn</span></button>
+      <button data-tab="inventory" data-role="admin" data-perm="inventory.view" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Quản lý kho</span></button>
+      <button data-tab="commissions" data-role="admin" data-perm="commissions.view" onclick="switchTab('commissions')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-percent w-5 text-center"></i><span>Hoa hồng & Đơn</span></button>
       <div data-role="admin" class="my-2 border-t border-slate-800"></div>
-      <button data-tab="employees" data-role="admin" onclick="switchTab('employees')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-users w-5 text-center"></i><span>Nhân sự & Phân ca</span></button>
-      <button data-tab="attendance" data-role="admin" onclick="switchTab('attendance')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-fingerprint w-5 text-center"></i><span>Chấm công ngày</span></button>
-      <button data-tab="calendar" data-role="admin" onclick="switchTab('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-calendar-days w-5 text-center"></i><span>Lịch tháng</span></button>
-      <button data-tab="payroll" data-role="admin" onclick="switchTab('payroll')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i><span>Bảng lương</span></button>
-      <button data-tab="history" data-role="admin" onclick="switchTab('history')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>Lịch sử & Backup</span></button>
+      <button data-tab="employees" data-role="admin" data-perm="hr.manage" onclick="switchTab('employees')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-users w-5 text-center"></i><span>Nhân sự & Phân ca</span></button>
+      <button data-tab="attendance" data-role="admin" data-perm="hr.manage" onclick="switchTab('attendance')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-fingerprint w-5 text-center"></i><span>Chấm công ngày</span></button>
+      <button data-tab="calendar" data-role="admin" data-perm="hr.manage" onclick="switchTab('calendar')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-calendar-days w-5 text-center"></i><span>Lịch tháng</span></button>
+      <button data-tab="payroll" data-role="admin" data-perm="hr.manage" onclick="switchTab('payroll')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i><span>Bảng lương</span></button>
+      <button data-tab="history" data-role="admin" data-perm="history.view" onclick="switchTab('history')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>Lịch sử & Backup</span></button>
     </nav>
     <div data-role="admin" class="p-4 m-3 rounded-2xl bg-slate-800/70 border border-slate-700/60 space-y-3">
       <div class="flex items-center gap-2 text-xs font-semibold text-slate-300 uppercase"><i class="fa-solid fa-sliders text-brand-400"></i><span>Cấu hình lương</span></div>
@@ -312,6 +312,89 @@ thead .sticky-col{z-index:20;background:#f8fafc}
   </div>
 </div>
 
+<!-- PERMISSIONS MODAL -->
+<div id="modal-permissions" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[92vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+      <div>
+        <h3 class="font-semibold text-base">Phân quyền chi tiết nhân viên</h3>
+        <p id="perm-emp-subtitle" class="text-xs text-slate-500">—</p>
+      </div>
+      <button onclick="closeModal('modal-permissions')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form onsubmit="saveEmployeePermissions(event)" class="p-6 space-y-5 text-sm">
+      <input type="hidden" id="perm-emp-id"/>
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border">
+        <span class="text-xs font-medium text-slate-600">Mẫu nhanh theo vị trí:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="applyPermissionPreset('admin')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-900 text-white">Admin</button>
+          <button type="button" onclick="applyPermissionPreset('manager')" class="px-2.5 py-1 text-xs rounded-lg bg-indigo-600 text-white">Quản lý ca</button>
+          <button type="button" onclick="applyPermissionPreset('cashier')" class="px-2.5 py-1 text-xs rounded-lg bg-emerald-600 text-white">Thu ngân / POS</button>
+          <button type="button" onclick="applyPermissionPreset('warehouse')" class="px-2.5 py-1 text-xs rounded-lg bg-amber-600 text-white">Thủ kho / Kỹ thuật</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="border rounded-xl p-3 space-y-1.5">
+          <div class="font-semibold text-xs uppercase text-slate-500">1. Hệ thống & Tổng quan</div>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-dashboard-view"/> Xem tổng quan & doanh thu</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-history-view"/> Xem lịch sử & backup JSON</label>
+        </div>
+        <div class="border rounded-xl p-3 space-y-1.5">
+          <div class="font-semibold text-xs uppercase text-slate-500">2. Hàng hóa & Giá nhạy cảm</div>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-inventory-view"/> Xem danh mục hàng hóa</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-inventory-cost"/> Xem giá vốn & lợi nhuận</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-inventory-edit"/> Thêm / sửa sản phẩm & giá bán</label>
+        </div>
+        <div class="border rounded-xl p-3 space-y-1.5">
+          <div class="font-semibold text-xs uppercase text-slate-500">3. Giao dịch & POS</div>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-pos-checkout"/> Thanh toán đơn POS</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-pos-discount"/> Sửa giảm giá lúc thanh toán</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-stock-move"/> Nhập / xuất hủy / kiểm kho / chuyển</label>
+        </div>
+        <div class="border rounded-xl p-3 space-y-1.5">
+          <div class="font-semibold text-xs uppercase text-slate-500">4. Nhân sự, Hoa hồng & Lương</div>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-commissions-view"/> Xem hoa hồng & đơn hàng</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="perm-hr-manage"/> Quản lý nhân sự, chấm công & lương</label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border rounded-xl p-3.5 bg-slate-50/70">
+        <div>
+          <div class="font-semibold text-xs uppercase text-slate-600 mb-2">Giới hạn Chi nhánh / Kho</div>
+          <div id="perm-branches-box" class="space-y-1 max-h-32 overflow-y-auto"></div>
+        </div>
+        <div>
+          <div class="font-semibold text-xs uppercase text-slate-600 mb-2">Giới hạn Nhóm hàng</div>
+          <div id="perm-categories-box" class="space-y-1"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 border rounded-xl p-3.5">
+        <label class="flex items-center gap-2 md:col-span-3"><input type="checkbox" id="perm-own-orders"/> Chỉ xem / thao tác đơn hàng do chính mình tạo</label>
+        <label class="flex items-center gap-2 md:col-span-3"><input type="checkbox" id="perm-hide-phone"/> Ẩn số điện thoại khách hàng</label>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Giờ bắt đầu truy cập</label>
+          <input type="time" id="perm-time-start" class="w-full px-2.5 py-1.5 border rounded-lg text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Giờ kết thúc truy cập</label>
+          <input type="time" id="perm-time-end" class="w-full px-2.5 py-1.5 border rounded-lg text-sm"/>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Ngày trong tuần (0=CN..6=T7)</label>
+          <input type="text" id="perm-days" placeholder="1,2,3,4,5,6" class="w-full px-2.5 py-1.5 border rounded-lg text-sm"/>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-permissions')" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Hủy</button>
+        <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm rounded-xl">Lưu phân quyền</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- PRODUCT, STOCK, EMPLOYEE, CELL, ORDER, CONFIRM -->
 <div id="modal-product" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 id="product-modal-title" class="font-semibold">Sản phẩm</h3><button onclick="closeModal('modal-product')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><form onsubmit="saveProduct(event)" class="p-6 space-y-4"><input type="hidden" id="prod-id"/><div class="grid grid-cols-2 gap-4"><div><label class="text-xs text-slate-500">Mã *</label><input id="prod-code" required class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div><div><label class="text-xs text-slate-500">Danh mục</label><select id="prod-category" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"><option>Máy bay</option><option>Pin</option><option>Linh kiện</option><option>Dịch vụ</option><option>Khác</option></select></div></div><div><label class="text-xs text-slate-500">Tên *</label><input id="prod-name" required class="w-full mt-1 px-3 py-2 border rounded-xl text-sm"/></div><div class="grid grid-cols-3 gap-3"><input id="prod-color" placeholder="Màu" class="px-3 py-2 border rounded-xl text-sm"/><input id="prod-size" placeholder="Kích thước" class="px-3 py-2 border rounded-xl text-sm"/><input id="prod-unit" list="unit-suggestions" value="Chiếc" class="px-3 py-2 border rounded-xl text-sm"/><datalist id="unit-suggestions"><option value="Chiếc"><option value="Cái"><option value="Bộ"><option value="Hộp"><option value="Lít"><option value="Kg"></datalist></div><div class="grid grid-cols-3 gap-3"><select id="prod-tracking" onchange="toggleProdTrackingFields()" class="px-3 py-2 border rounded-xl text-sm"><option value="none">Thường</option><option value="serial">Serial/IMEI</option><option value="lot">Lô & HSD</option></select><input id="prod-lot" placeholder="Mã lô" class="hidden px-3 py-2 border rounded-xl text-sm"/><input id="prod-expiry" type="date" class="hidden px-3 py-2 border rounded-xl text-sm"/></div><div class="grid grid-cols-3 gap-3"><select id="prod-comm-type" onchange="toggleProdCommFields()" class="px-3 py-2 border rounded-xl text-sm"><option value="percent">HH %</option><option value="fixed">HH ₫/đv</option></select><input type="number" id="prod-commission" step="0.1" value="0" class="px-3 py-2 border rounded-xl text-sm"/><input type="number" id="prod-comm-fixed" step="1000" value="0" class="hidden px-3 py-2 border rounded-xl text-sm"/></div><div class="grid grid-cols-2 gap-4"><input type="number" id="prod-cost" value="0" placeholder="Giá vốn" class="px-3 py-2 border rounded-xl text-sm"/><input type="number" id="prod-price" required value="0" placeholder="Giá bán" class="px-3 py-2 border rounded-xl text-sm"/></div><div class="grid grid-cols-2 gap-4"><input type="number" id="prod-stock" value="0" placeholder="Tồn" class="px-3 py-2 border rounded-xl text-sm"/><input type="number" id="prod-minstock" value="0" placeholder="Tồn tối thiểu" class="px-3 py-2 border rounded-xl text-sm"/></div><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-product')" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Hủy</button><button type="submit" class="px-4 py-2 bg-brand-600 text-white text-sm rounded-xl">Lưu</button></div></form></div></div>
 <div id="modal-stock" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"><div class="bg-white rounded-2xl shadow-xl w-full max-w-lg"><div class="px-6 py-4 border-b flex justify-between items-center"><h3 id="stock-modal-title" class="font-semibold">Nhập hàng</h3><button onclick="closeModal('modal-stock')" class="text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button></div><div class="p-6 space-y-4"><select id="stock-product" onchange="onStockProductChange()" class="w-full px-3 py-2 border rounded-xl text-sm"></select><div id="stock-target-branch-wrap" class="hidden"><select id="stock-target-branch" class="w-full px-3 py-2 border rounded-xl text-sm"></select></div><div class="grid grid-cols-2 gap-3"><input type="number" id="stock-qty" step="0.01" placeholder="Số lượng" class="px-3 py-2 border rounded-xl text-sm"/><input type="number" id="stock-cost" value="0" placeholder="Giá vốn" class="px-3 py-2 border rounded-xl text-sm"/></div><textarea id="stock-serials" rows="2" placeholder="Serial/IMEI..." class="hidden w-full px-3 py-2 border rounded-xl text-sm"></textarea><div id="stock-lot-wrap" class="hidden grid grid-cols-2 gap-2"><input id="stock-lot" placeholder="Mã lô" class="px-3 py-2 border rounded-xl text-sm"/><input id="stock-expiry" type="date" class="px-3 py-2 border rounded-xl text-sm"/></div><input id="stock-note" placeholder="Ghi chú" class="w-full px-3 py-2 border rounded-xl text-sm"/><div class="flex justify-end gap-2"><button onclick="closeModal('modal-stock')" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Hủy</button><button onclick="saveStockMovement()" class="px-4 py-2 bg-emerald-600 text-white text-sm rounded-xl">Xác nhận</button></div></div></div></div>
@@ -361,7 +444,7 @@ function saveOfflineQueue(q){try{localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.str
 function saveOfflineCache(){try{localStorage.setItem(OFFLINE_CACHE_KEY,JSON.stringify({settings:state.settings,branches:state.branches,shifts:state.shifts,commissionTiers:state.commissionTiers,branchStocks:state.branchStocks,employees:state.employees,products:state.products}));}catch(_){}}
 function loadOfflineCache(){try{const c=JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY)||'null');if(!c)return;Object.assign(state,c);}catch(_){}}
 function getActiveBranches(){const a=state.branches.filter(b=>(b.status||'active')==='active');return a.length?a:state.branches;}
-function renderBranchSelect(){const sel=document.getElementById('global-branch');if(!sel)return;const list=getActiveBranches();sel.innerHTML=list.map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');if(!list.some(b=>b.id===currentBranch))currentBranch=list[0]?.id||'br-ct';sel.value=currentBranch;}
+function renderBranchSelect(){const sel=document.getElementById('global-branch');if(!sel)return;const list=getAllowedBranches();sel.innerHTML=list.map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');if(!list.some(b=>b.id===currentBranch))currentBranch=list[0]?.id||'br-ct';sel.value=currentBranch;}
 function onGlobalBranchChange(){currentBranch=document.getElementById('global-branch').value;posCart=[];renderCurrentTab();}
 function updateOfflineUI(){const q=loadOfflineQueue(),on=isOnlineNow();const b=document.getElementById('offline-queue-badge'),c=document.getElementById('offline-queue-count');if(b&&c){c.textContent=`${q.length} đơn offline`;b.classList.toggle('hidden',q.length===0&&on);b.classList.toggle('inline-flex',q.length>0||!on);}const bn=document.getElementById('pos-offline-banner');if(bn)bn.classList.toggle('hidden',on&&q.length===0);if(!on)setCloudStatus(`Offline • ${q.length} chờ`,'offline');}
 function calcLineCommission(item){const qty=Number(item.qty)||0,t=(item.price??item.unit_price||0)*qty;return(item.commissionType||item.commission_type)==='fixed'?Math.max(0,(Number(item.commissionFixed??item.commission_fixed)||0)*qty):Math.max(0,t*(Number(item.commissionRate??item.commission_rate)||0)/100);}
@@ -434,8 +517,177 @@ async function logout(){
   document.getElementById('login-screen').classList.remove('hidden');
 }
 
-function applyRolePermissions(){const admin=isAdmin();document.querySelectorAll('[data-role="admin"]').forEach(el=>el.classList.toggle('hidden',!admin));document.getElementById('current-user-label').textContent=currentUser?.name||currentUser?.email||'—';document.getElementById('current-role-badge').textContent=admin?'ADMIN':'NHÂN VIÊN';document.getElementById('pos-role-note').textContent=admin?'Toàn quyền':'Khóa sửa giá & HH';}
-function switchTab(tab){if(!isAdmin()&&tab!=='pos')tab='pos';currentTab=tab;document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));document.getElementById('tab-'+tab)?.classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(btn=>{const a=btn.dataset.tab===tab;btn.className=`nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${a?'bg-brand-600 text-white':'text-slate-300 hover:bg-slate-800'}`;});renderCurrentTab();if(window.innerWidth<1024)toggleSidebar(false);}
+const PERM_CATEGORIES=['Máy bay','Pin','Linh kiện','Dịch vụ','Khác'];
+const PERM_PRESETS={
+  admin:{dashboard_view:true,history_view:true,inventory_view:true,inventory_cost:true,inventory_edit:true,pos_checkout:true,pos_discount:true,stock_move:true,commissions_view:true,hr_manage:true,own_orders_only:false,hide_customer_phone:false,allowed_branches:[],allowed_categories:[],time_start:'',time_end:'',allowed_days:''},
+  manager:{dashboard_view:true,history_view:false,inventory_view:true,inventory_cost:true,inventory_edit:false,pos_checkout:true,pos_discount:true,stock_move:true,commissions_view:true,hr_manage:true,own_orders_only:false,hide_customer_phone:false,allowed_branches:[],allowed_categories:[],time_start:'',time_end:'',allowed_days:''},
+  cashier:{dashboard_view:false,history_view:false,inventory_view:false,inventory_cost:false,inventory_edit:false,pos_checkout:true,pos_discount:false,stock_move:false,commissions_view:false,hr_manage:false,own_orders_only:true,hide_customer_phone:true,allowed_branches:[],allowed_categories:[],time_start:'',time_end:'',allowed_days:''},
+  warehouse:{dashboard_view:false,history_view:false,inventory_view:true,inventory_cost:false,inventory_edit:false,pos_checkout:false,pos_discount:false,stock_move:true,commissions_view:false,hr_manage:false,own_orders_only:true,hide_customer_phone:true,allowed_branches:[],allowed_categories:[],time_start:'',time_end:'',allowed_days:''}
+};
+let activeUserPermissions=null;
+
+function normalizePermissions(raw,role='staff'){
+  const base=role==='admin'?{...PERM_PRESETS.admin}:{...PERM_PRESETS.cashier};
+  if(!raw||typeof raw!=='object')return base;
+  return{
+    ...base,
+    ...raw,
+    allowed_branches:Array.isArray(raw.allowed_branches)?raw.allowed_branches:base.allowed_branches,
+    allowed_categories:Array.isArray(raw.allowed_categories)?raw.allowed_categories:base.allowed_categories
+  };
+}
+function getCurrentPermissions(){
+  if(isAdmin())return{...PERM_PRESETS.admin};
+  return normalizePermissions(activeUserPermissions,currentUser?.role||'staff');
+}
+function hasPerm(key){
+  if(isAdmin())return true;
+  const p=getCurrentPermissions();
+  const map={
+    'dashboard.view':!!p.dashboard_view,
+    'history.view':!!p.history_view,
+    'inventory.view':!!p.inventory_view,
+    'inventory.cost':!!p.inventory_cost,
+    'inventory.edit':!!p.inventory_edit,
+    'pos.checkout':!!p.pos_checkout,
+    'pos.discount':!!p.pos_discount,
+    'stock.move':!!p.stock_move,
+    'commissions.view':!!p.commissions_view,
+    'hr.manage':!!p.hr_manage
+  };
+  return Object.prototype.hasOwnProperty.call(map,key)?map[key]:false;
+}
+function isWithinAccessWindow(){
+  if(isAdmin())return true;
+  const p=getCurrentPermissions();
+  const now=new Date();
+  if(p.allowed_days&&String(p.allowed_days).trim()){
+    const days=String(p.allowed_days).split(',').map(s=>s.trim()).filter(Boolean);
+    if(days.length&&!days.includes(String(now.getDay())))return false;
+  }
+  if(p.time_start&&p.time_end){
+    const cur=now.getHours()*60+now.getMinutes();
+    const[sh,sm]=p.time_start.split(':').map(Number);
+    const[eh,em]=p.time_end.split(':').map(Number);
+    const sMin=sh*60+(sm||0),eMin=eh*60+(em||0);
+    if(sMin<=eMin&&(cur<sMin||cur>eMin))return false;
+    if(sMin>eMin&&(cur<sMin&&cur>eMin))return false;
+  }
+  return true;
+}
+function getAllowedBranches(){
+  const active=getActiveBranches();
+  if(isAdmin())return active;
+  const p=getCurrentPermissions();
+  if(!p.allowed_branches?.length)return active;
+  const f=active.filter(b=>p.allowed_branches.includes(b.id));
+  return f.length?f:active;
+}
+function getAllowedCategories(){
+  if(isAdmin())return PERM_CATEGORIES;
+  const p=getCurrentPermissions();
+  return p.allowed_categories?.length?p.allowed_categories:PERM_CATEGORIES;
+}
+function maskPhone(phone){
+  if(!phone)return'—';
+  if(isAdmin()||!getCurrentPermissions().hide_customer_phone)return phone;
+  return phone.slice(0,3)+'****'+phone.slice(-2);
+}
+function openPermissionsModal(empId){
+  if(!isAdmin())return showToast('Chỉ ADMIN mới có quyền phân quyền','error');
+  const emp=state.employees.find(x=>x.id===empId);
+  if(!emp)return;
+  const p=normalizePermissions(emp.permissions,'staff');
+  document.getElementById('perm-emp-id').value=emp.id;
+  document.getElementById('perm-emp-subtitle').textContent=`${emp.code} • ${emp.name} (${emp.email||'Chưa gắn email'})`;
+  fillPermissionForm(p);
+  openModal('modal-permissions');
+}
+function fillPermissionForm(p){
+  document.getElementById('perm-dashboard-view').checked=!!p.dashboard_view;
+  document.getElementById('perm-history-view').checked=!!p.history_view;
+  document.getElementById('perm-inventory-view').checked=!!p.inventory_view;
+  document.getElementById('perm-inventory-cost').checked=!!p.inventory_cost;
+  document.getElementById('perm-inventory-edit').checked=!!p.inventory_edit;
+  document.getElementById('perm-pos-checkout').checked=!!p.pos_checkout;
+  document.getElementById('perm-pos-discount').checked=!!p.pos_discount;
+  document.getElementById('perm-stock-move').checked=!!p.stock_move;
+  document.getElementById('perm-commissions-view').checked=!!p.commissions_view;
+  document.getElementById('perm-hr-manage').checked=!!p.hr_manage;
+  document.getElementById('perm-own-orders').checked=!!p.own_orders_only;
+  document.getElementById('perm-hide-phone').checked=!!p.hide_customer_phone;
+  document.getElementById('perm-time-start').value=p.time_start||'';
+  document.getElementById('perm-time-end').value=p.time_end||'';
+  document.getElementById('perm-days').value=p.allowed_days||'';
+  document.getElementById('perm-branches-box').innerHTML=state.branches.map(b=>`<label class="flex items-center gap-2 text-xs"><input type="checkbox" class="perm-br-chk" value="${b.id}" ${p.allowed_branches?.includes(b.id)?'checked':''}/> ${safeText(b.name)}</label>`).join('');
+  document.getElementById('perm-categories-box').innerHTML=PERM_CATEGORIES.map(c=>`<label class="flex items-center gap-2 text-xs"><input type="checkbox" class="perm-cat-chk" value="${c}" ${p.allowed_categories?.includes(c)?'checked':''}/> ${safeText(c)}</label>`).join('');
+}
+function applyPermissionPreset(presetKey){
+  const preset=PERM_PRESETS[presetKey]||PERM_PRESETS.cashier;
+  fillPermissionForm(preset);
+}
+async function saveEmployeePermissions(e){
+  e.preventDefault();
+  if(!isAdmin())return showToast('Chỉ ADMIN mới có quyền phân quyền','error');
+  const empId=document.getElementById('perm-emp-id').value;
+  const emp=state.employees.find(x=>x.id===empId);
+  if(!emp)return;
+  const perms={
+    dashboard_view:document.getElementById('perm-dashboard-view').checked,
+    history_view:document.getElementById('perm-history-view').checked,
+    inventory_view:document.getElementById('perm-inventory-view').checked,
+    inventory_cost:document.getElementById('perm-inventory-cost').checked,
+    inventory_edit:document.getElementById('perm-inventory-edit').checked,
+    pos_checkout:document.getElementById('perm-pos-checkout').checked,
+    pos_discount:document.getElementById('perm-pos-discount').checked,
+    stock_move:document.getElementById('perm-stock-move').checked,
+    commissions_view:document.getElementById('perm-commissions-view').checked,
+    hr_manage:document.getElementById('perm-hr-manage').checked,
+    own_orders_only:document.getElementById('perm-own-orders').checked,
+    hide_customer_phone:document.getElementById('perm-hide-phone').checked,
+    allowed_branches:Array.from(document.querySelectorAll('.perm-br-chk:checked')).map(x=>x.value),
+    allowed_categories:Array.from(document.querySelectorAll('.perm-cat-chk:checked')).map(x=>x.value),
+    time_start:document.getElementById('perm-time-start').value||'',
+    time_end:document.getElementById('perm-time-end').value||'',
+    allowed_days:document.getElementById('perm-days').value.trim()
+  };
+  emp.permissions=perms;
+  const{error}=await sb.from('employees').update({permissions:perms,updated_at:new Date().toISOString()}).eq('id',emp.id);
+  if(error)showToast(`Lưu DB cảnh báo (cần cột jsonb permissions): ${error.message}`,'warn');
+  else showToast(`Đã lưu phân quyền cho ${emp.name}`);
+  closeModal('modal-permissions');
+  renderEmployees();
+  await addLog('HRM','Phân quyền nhân viên',`${emp.code} - ${emp.name}`);
+}
+function applyRolePermissions(){
+  const admin=isAdmin();
+  const p=getCurrentPermissions();
+  const allowedWindow=isWithinAccessWindow();
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    const tab=btn.dataset.tab;
+    if(tab==='pos')return btn.classList.toggle('hidden',false);
+    const perm=btn.dataset.perm;
+    const ok=admin||(perm?hasPerm(perm):false);
+    btn.classList.toggle('hidden',!ok);
+  });
+  document.querySelectorAll('[data-role="admin"]').forEach(el=>{
+    if(el.classList.contains('nav-btn'))return;
+    const perm=el.dataset.perm;
+    const ok=admin||(perm?hasPerm(perm):false);
+    el.classList.toggle('hidden',!ok);
+  });
+  const discInput=document.getElementById('pos-discount');
+  if(discInput)discInput.disabled=!admin&&!p.pos_discount;
+  const checkoutBtn=document.getElementById('btn-checkout');
+  if(checkoutBtn)checkoutBtn.disabled=!admin&&(!p.pos_checkout||!allowedWindow);
+  if(!allowedWindow&&!admin)showToast('Ngoài khung giờ/ngày được phép truy cập','warn');
+  document.getElementById('current-user-label').textContent=currentUser?.name||currentUser?.email||'—';
+  document.getElementById('current-role-badge').textContent=admin?'ADMIN':'NHÂN VIÊN';
+  document.getElementById('pos-role-note').textContent=admin?'Toàn quyền':(allowedWindow?'Phân quyền':'Hết giờ truy cập');
+}
+function switchTab(tab){
+  const permMap={dashboard:'dashboard.view',inventory:'inventory.view',commissions:'commissions.view',employees:'hr.manage',attendance:'hr.manage',calendar:'hr.manage',payroll:'hr.manage',history:'history.view'};
+  if(!isAdmin()&&tab!=='pos'&&!hasPerm(permMap[tab]||'')){showToast('Bạn không có quyền mở phân hệ này','warn');tab='pos';}currentTab=tab;document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));document.getElementById('tab-'+tab)?.classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(btn=>{const a=btn.dataset.tab===tab;btn.className=`nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${a?'bg-brand-600 text-white':'text-slate-300 hover:bg-slate-800'}`;});renderCurrentTab();if(window.innerWidth<1024)toggleSidebar(false);}
 function renderCurrentTab(){renderBranchSelect();if(currentTab==='pos'){renderPosProducts();renderPosCart();fillSalespersonSelects();updateOfflineUI();return;}if(!isAdmin()){switchTab('pos');return;}if(currentTab==='dashboard')renderDashboard();else if(currentTab==='inventory'){renderInventory();renderStockHistory();}else if(currentTab==='commissions'){fillSalespersonSelects();renderCommissions();}else if(currentTab==='employees'){renderEmployees();renderShiftSchedules();}else if(currentTab==='attendance')renderAttendanceDay();else if(currentTab==='calendar')renderCalendar();else if(currentTab==='payroll')renderPayroll();else if(currentTab==='history'){renderAuditLog();updateCloudSummary();}}
 
 async function loadFromSupabase(){
@@ -456,7 +708,7 @@ async function loadFromSupabase(){
     if(shRes.data?.length)state.shifts=shRes.data;
     if(tierRes.data)state.commissionTiers=tierRes.data;
     state.branchStocks={};(bsRes.data||[]).forEach(r=>state.branchStocks[`${r.branch_id}_${r.product_id}`]=Number(r.stock_qty)||0);
-    state.employees=(empRes.data||[]).map(r=>({id:r.id,code:r.emp_code,name:r.full_name,role:r.department,email:r.email||'',authUserId:r.auth_user_id||null,branchId:r.branch_id||'br-ct',defaultShiftId:r.default_shift_id||'sh-hc',salary:Number(r.base_salary)||0,allowance:Number(r.allowance)||0,leaveQuota:Number(r.leave_quota)??1,status:r.status||'active'}));
+    state.employees=(empRes.data||[]).map(r=>({id:r.id,code:r.emp_code,name:r.full_name,role:r.department,email:r.email||'',authUserId:r.auth_user_id||null,permissions:normalizePermissions(r.permissions,'staff'),branchId:r.branch_id||'br-ct',defaultShiftId:r.default_shift_id||'sh-hc',salary:Number(r.base_salary)||0,allowance:Number(r.allowance)||0,leaveQuota:Number(r.leave_quota)??1,status:r.status||'active'}));const meEmp=(empRes.data||[]).find(r=>(r.auth_user_id&&r.auth_user_id===currentUser?.id)||(r.email&&currentUser?.email&&r.email.toLowerCase()===currentUser.email.toLowerCase()));activeUserPermissions=meEmp?normalizePermissions(meEmp.permissions,currentUser?.role||'staff'):null;applyRolePermissions();
     state.products=(prodRes.data||[]).map(r=>({id:r.id,code:r.code,name:r.name,category:r.category,color:r.color||'',size:r.size||'',unit:r.unit||'Chiếc',trackingType:r.tracking_type||'none',lotCode:r.lot_code||'',expiryDate:r.expiry_date||'',cost:Number(r.cost_price)||0,price:Number(r.sell_price)||0,commissionType:r.commission_type==='fixed'?'fixed':'percent',commissionRate:Number(r.commission_rate)||0,commissionFixed:Number(r.commission_fixed)||0,stock:Number(r.stock_qty)||0,minStock:Number(r.min_stock)||0,status:r.status||'active'}));
     state.orders=ordRes.data||[];state.orderItems={};(itemRes.data||[]).forEach(it=>{if(!state.orderItems[it.order_id])state.orderItems[it.order_id]=[];state.orderItems[it.order_id].push(it);});
     if(isAdmin()){
@@ -519,14 +771,14 @@ async function saveProduct(e){e.preventDefault();const id=document.getElementByI
 function openStockModal(type){stockModalType=type;document.getElementById('stock-modal-title').textContent=({in:'Nhập hàng',dispose:'Xuất hủy',audit:'Kiểm kho',transfer:'Luân chuyển'})[type];document.getElementById('stock-target-branch-wrap').classList.toggle('hidden',type!=='transfer');document.getElementById('stock-target-branch').innerHTML=getActiveBranches().filter(b=>b.id!==currentBranch).map(b=>`<option value="${b.id}">${safeText(b.name)}</option>`).join('');const prods=state.products.filter(p=>p.status==='active'&&p.category!=='Dịch vụ');document.getElementById('stock-product').innerHTML=prods.map(p=>`<option value="${p.id}">${p.code} - ${p.name} (${getProductBranchStock(p,currentBranch)} ${p.unit})</option>`).join('');onStockProductChange();openModal('modal-stock');}
 function onStockProductChange(){const p=state.products.find(x=>x.id===document.getElementById('stock-product').value);if(!p)return;document.getElementById('stock-serials').classList.toggle('hidden',p.trackingType!=='serial');document.getElementById('stock-lot-wrap').classList.toggle('hidden',p.trackingType!=='lot');if(stockModalType==='audit')document.getElementById('stock-qty').value=getProductBranchStock(p,currentBranch);}
 async function saveStockMovement(){const prod=state.products.find(x=>x.id===document.getElementById('stock-product').value);if(!prod)return;const serials=parseSerialList(document.getElementById('stock-serials').value);let qty=parseFloat(document.getElementById('stock-qty').value)||(serials.length||0);const cur=getProductBranchStock(prod,currentBranch),target=document.getElementById('stock-target-branch').value;let next=cur,moveQty=qty;if(stockModalType==='in')next=cur+qty;else if(stockModalType==='dispose'){next=cur-qty;moveQty=-qty;}else if(stockModalType==='audit'){next=qty;moveQty=qty-cur;}else if(stockModalType==='transfer'){next=cur-qty;moveQty=-qty;const dst=getProductBranchStock(prod,target)+qty;await sb.from('branch_stocks').upsert({id:`bs_${target}_${prod.id}`,branch_id:target,product_id:prod.id,stock_qty:dst,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});setProductBranchStock(prod,target,dst);}await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${prod.id}`,branch_id:currentBranch,product_id:prod.id,stock_qty:next,updated_at:new Date().toISOString()},{onConflict:'branch_id,product_id'});setProductBranchStock(prod,currentBranch,next);const mov={id:uid('m'),product_id:prod.id,product_code:prod.code,product_name:prod.name,branch_id:currentBranch,target_branch_id:stockModalType==='transfer'?target:'',type:stockModalType,qty:moveQty,serials_text:serials.join(', '),note:document.getElementById('stock-note').value.trim(),created_at:new Date().toISOString()};await sb.from('stock_movements').insert([mov]);state.stockMovements.unshift(mov);closeModal('modal-stock');renderInventory();renderStockHistory();showToast('Đã cập nhật kho!');}
-function renderInventory(){const q=(document.getElementById('inv-search')?.value||'').toLowerCase(),cat=document.getElementById('inv-cat')?.value||'',trk=document.getElementById('inv-tracking')?.value||'',sf=document.getElementById('inv-stock-filter')?.value||'';let list=state.products.filter(p=>p.status==='active');if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size,p.lotCode].some(v=>(v||'').toLowerCase().includes(q)));if(cat)list=list.filter(p=>p.category===cat);if(trk)list=list.filter(p=>p.trackingType===trk);if(sf==='low')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=p.minStock);if(sf==='out')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=0);document.getElementById('inventory-body').innerHTML=list.map(p=>{const st=getProductBranchStock(p,currentBranch);return`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-medium">${safeText(p.code)}</td><td class="px-4 py-3"><b>${safeText(p.name)}</b><div class="text-xs text-slate-400">${safeText([p.color,p.size].filter(Boolean).join(' • '))}</div></td><td class="px-3 py-3 text-center">${safeText(p.unit)}</td><td class="px-3 py-3 text-center text-xs">${safeText(p.trackingType)} ${p.lotCode?`(${safeText(p.lotCode)})`:''}</td><td class="px-3 py-3 text-right">${formatMoney(p.cost)}</td><td class="px-3 py-3 text-right font-medium">${formatMoney(p.price)}</td><td class="px-3 py-3 text-center">${formatCommissionBadge(p)}</td><td class="px-3 py-3 text-center font-semibold">${p.category==='Dịch vụ'?'∞':st}</td><td class="px-4 py-3 text-center"><button onclick="openProductModal(state.products.find(x=>x.id==='${p.id}'))" class="text-brand-600"><i class="fa-solid fa-pen"></i></button></td></tr>`;}).join('');}
+function renderInventory(){const q=(document.getElementById('inv-search')?.value||'').toLowerCase(),cat=document.getElementById('inv-cat')?.value||'',trk=document.getElementById('inv-tracking')?.value||'',sf=document.getElementById('inv-stock-filter')?.value||'';let list=state.products.filter(p=>p.status==='active');if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size,p.lotCode].some(v=>(v||'').toLowerCase().includes(q)));const allowedCats=getAllowedCategories();list=list.filter(p=>allowedCats.includes(p.category));if(cat)list=list.filter(p=>p.category===cat);if(trk)list=list.filter(p=>p.trackingType===trk);if(sf==='low')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=p.minStock);if(sf==='out')list=list.filter(p=>p.category!=='Dịch vụ'&&getProductBranchStock(p,currentBranch)<=0);document.getElementById('inventory-body').innerHTML=list.map(p=>{const st=getProductBranchStock(p,currentBranch);return`<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-medium">${safeText(p.code)}</td><td class="px-4 py-3"><b>${safeText(p.name)}</b><div class="text-xs text-slate-400">${safeText([p.color,p.size].filter(Boolean).join(' • '))}</div></td><td class="px-3 py-3 text-center">${safeText(p.unit)}</td><td class="px-3 py-3 text-center text-xs">${safeText(p.trackingType)} ${p.lotCode?`(${safeText(p.lotCode)})`:''}</td><td class="px-3 py-3 text-right">${hasPerm('inventory.cost')?formatMoney(p.cost):'•••'}</td><td class="px-3 py-3 text-right font-medium">${formatMoney(p.price)}</td><td class="px-3 py-3 text-center">${formatCommissionBadge(p)}</td><td class="px-3 py-3 text-center font-semibold">${p.category==='Dịch vụ'?'∞':st}</td><td class="px-4 py-3 text-center"><button onclick="openProductModal(state.products.find(x=>x.id==='${p.id}'))" class="text-brand-600"><i class="fa-solid fa-pen"></i></button></td></tr>`;}).join('');}
 function renderStockHistory(){document.getElementById('stock-history').innerHTML=state.stockMovements.slice(0,40).map(m=>`<div class="px-5 py-2.5 flex justify-between"><span><b>${safeText(m.type)}</b> • ${safeText(m.product_name||m.product_code)} ${m.serials_text?`<span class="text-xs text-indigo-600">[${safeText(m.serials_text)}]</span>`:''}</span><span class="${m.qty>=0?'text-emerald-600':'text-rose-600'} font-semibold">${m.qty>0?'+':''}${m.qty}</span></div>`).join('');}
 
 function fillSalespersonSelects(){const opts=state.employees.filter(e=>e.status==='active').map(e=>`<option value="${e.id}">${e.code} - ${e.name}</option>`).join('');['pos-salesperson','comm-salesperson'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML=(id==='comm-salesperson'?'<option value="">Tất cả</option>':'')+opts;if(cur)el.value=cur;});}
 function renderPosProducts(){const q=(document.getElementById('pos-search')?.value||'').toLowerCase(),cat=document.getElementById('pos-cat-filter')?.value||'';let list=state.products.filter(p=>p.status==='active');if(q)list=list.filter(p=>[p.code,p.name,p.color,p.size].some(v=>(v||'').toLowerCase().includes(q)));if(cat)list=list.filter(p=>p.category===cat);document.getElementById('pos-product-grid').innerHTML=list.map(p=>{const st=getProductBranchStock(p,currentBranch),out=p.category!=='Dịch vụ'&&st<=0;return`<button onclick="${out?'':`addToCart('${p.id}')`}" class="text-left p-3 rounded-xl border bg-white ${out?'opacity-50':'hover:border-brand-400'}"><div class="text-xs text-slate-400">${safeText(p.code)}</div><div class="font-medium text-sm line-clamp-2">${safeText(p.name)}</div><div class="mt-2 flex justify-between"><span class="font-bold text-brand-600 text-sm">${formatMoney(p.price)}</span><span class="text-[10px] text-slate-400">${p.category!=='Dịch vụ'?'Tồn: '+st:'DV'}</span></div></button>`;}).join('');}
 function addToCart(id){const p=state.products.find(x=>x.id===id);if(!p)return;const ex=posCart.find(c=>c.productId===id);if(ex)ex.qty+=1;else posCart.push({productId:p.id,code:p.code,name:p.name,category:p.category,unit:p.unit,trackingType:p.trackingType,serialsText:'',price:p.price,cost:p.cost,commissionType:p.commissionType,commissionRate:p.commissionRate,commissionFixed:p.commissionFixed,qty:1});renderPosCart();}
 function renderPosCart(){const el=document.getElementById('pos-cart-items');el.innerHTML=posCart.length?posCart.map((c,i)=>`<div class="border rounded-xl p-2 text-xs space-y-1"><div class="flex justify-between"><b>${safeText(c.name)}</b><button onclick="posCart.splice(${i},1);renderPosCart()" class="text-rose-500">×</button></div><div class="flex justify-between"><span>SL: <input type="number" min="1" value="${c.qty}" onchange="posCart[${i}].qty=+this.value;renderPosCart()" class="w-12 border rounded text-center"/></span><span>${formatMoney(c.price*c.qty)}</span></div>${c.trackingType==='serial'?`<input value="${safeText(c.serialsText)}" onchange="posCart[${i}].serialsText=this.value" placeholder="Serial/IMEI..." class="w-full border rounded px-1.5 py-0.5"/>`:''}</div>`).join(''):'<p class="text-center text-slate-400 text-sm py-4">Giỏ trống</p>';const sub=posCart.reduce((s,c)=>s+c.price*c.qty,0),disc=isAdmin()?(+document.getElementById('pos-discount').value||0):0,tot=Math.max(0,sub-disc),comm=posCart.reduce((s,c)=>s+calcLineCommission(c),0);document.getElementById('pos-subtotal').textContent=formatMoney(sub);document.getElementById('pos-total').textContent=formatMoney(tot);document.getElementById('pos-commission').textContent=formatMoney(comm);}
-async function checkoutPos(){if(!posCart.length)return;const spId=document.getElementById('pos-salesperson').value,sp=state.employees.find(e=>e.id===spId),orderId=uid('o'),code='DH'+Date.now().toString().slice(-6),now=new Date().toISOString(),sub=posCart.reduce((s,c)=>s+c.price*c.qty,0),disc=isAdmin()?(+document.getElementById('pos-discount').value||0):0,tot=Math.max(0,sub-disc);const order={id:orderId,order_code:code,branch_id:currentBranch,customer_name:document.getElementById('pos-customer').value.trim(),customer_phone:document.getElementById('pos-phone').value.trim(),salesperson_id:spId,salesperson_name:sp?.name||'',subtotal:sub,discount:disc,total_amount:tot,paid_amount:tot,status:'completed',created_at:now};const items=posCart.map(c=>({id:uid('oi'),order_id:orderId,product_id:c.productId,product_code:c.code,product_name:c.name,category:c.category,qty:c.qty,unit_price:c.price,cost_price:c.cost,commission_type:c.commissionType,commission_rate:c.commissionRate,commission_fixed:c.commissionFixed,commission_amount:calcLineCommission(c),line_total:c.price*c.qty,serials_text:c.serialsText||''}));await sb.from('orders').insert([order]);await sb.from('order_items').insert(items);for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(!p||p.category==='Dịch vụ')continue;const next=Math.max(0,getProductBranchStock(p,currentBranch)-c.qty);await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${p.id}`,branch_id:currentBranch,product_id:p.id,stock_qty:next,updated_at:now},{onConflict:'branch_id,product_id'});setProductBranchStock(p,currentBranch,next);await sb.from('stock_movements').insert([{id:uid('m'),product_id:p.id,product_code:p.code,product_name:p.name,branch_id:currentBranch,type:'sale',qty:-c.qty,serials_text:c.serialsText||'',note:'Đơn '+code,created_at:now}]);}state.orders.unshift(order);state.orderItems[orderId]=items;posCart=[];renderPosCart();renderPosProducts();showToast('Đã tạo đơn '+code);}
+async function checkoutPos(){if(!posCart.length)return;if(!isAdmin()&&!hasPerm('pos.checkout'))return showToast('Bạn không có quyền thanh toán POS','error');if(!isAdmin()&&!isWithinAccessWindow())return showToast('Ngoài khung giờ/ngày được phép truy cập','error');const spId=document.getElementById('pos-salesperson').value,sp=state.employees.find(e=>e.id===spId),orderId=uid('o'),code='DH'+Date.now().toString().slice(-6),now=new Date().toISOString(),sub=posCart.reduce((s,c)=>s+c.price*c.qty,0),disc=isAdmin()?(+document.getElementById('pos-discount').value||0):0,tot=Math.max(0,sub-disc);const order={id:orderId,order_code:code,branch_id:currentBranch,customer_name:document.getElementById('pos-customer').value.trim(),customer_phone:document.getElementById('pos-phone').value.trim(),salesperson_id:spId,salesperson_name:sp?.name||'',subtotal:sub,discount:disc,total_amount:tot,paid_amount:tot,status:'completed',created_at:now};const items=posCart.map(c=>({id:uid('oi'),order_id:orderId,product_id:c.productId,product_code:c.code,product_name:c.name,category:c.category,qty:c.qty,unit_price:c.price,cost_price:c.cost,commission_type:c.commissionType,commission_rate:c.commissionRate,commission_fixed:c.commissionFixed,commission_amount:calcLineCommission(c),line_total:c.price*c.qty,serials_text:c.serialsText||''}));await sb.from('orders').insert([order]);await sb.from('order_items').insert(items);for(const c of posCart){const p=state.products.find(x=>x.id===c.productId);if(!p||p.category==='Dịch vụ')continue;const next=Math.max(0,getProductBranchStock(p,currentBranch)-c.qty);await sb.from('branch_stocks').upsert({id:`bs_${currentBranch}_${p.id}`,branch_id:currentBranch,product_id:p.id,stock_qty:next,updated_at:now},{onConflict:'branch_id,product_id'});setProductBranchStock(p,currentBranch,next);await sb.from('stock_movements').insert([{id:uid('m'),product_id:p.id,product_code:p.code,product_name:p.name,branch_id:currentBranch,type:'sale',qty:-c.qty,serials_text:c.serialsText||'',note:'Đơn '+code,created_at:now}]);}state.orders.unshift(order);state.orderItems[orderId]=items;posCart=[];renderPosCart();renderPosProducts();showToast('Đã tạo đơn '+code);}
 
 function getEmployeeItemCommission(empId,month=currentMonth){const s=month+'-01',e=month+'-31T23:59:59';return state.orders.filter(o=>o.status==='completed'&&o.salesperson_id===empId&&o.created_at>=s&&o.created_at<=e).reduce((sum,o)=>sum+(state.orderItems[o.id]||[]).reduce((a,b)=>a+(Number(b.commission_amount)||0),0),0);}
 function renderCommissions(){const sp=document.getElementById('comm-salesperson')?.value||'';const s=currentMonth+'-01',e=currentMonth+'-31T23:59:59';const orders=state.orders.filter(o=>o.status==='completed'&&o.created_at>=s&&o.created_at<=e&&(!sp||o.salesperson_id===sp));const emps=state.employees.filter(x=>!sp||x.id===sp);let totSales=0,totComm=0;document.getElementById('comm-summary-body').innerHTML=emps.map(emp=>{const sales=getEmployeeMonthSales(emp.id,currentMonth),itemC=getEmployeeItemCommission(emp.id,currentMonth),tierC=getEmployeeTierCommission(emp.id,currentMonth),allC=itemC+tierC;totSales+=sales;totComm+=allC;return`<tr><td class="px-5 py-2.5 font-medium">${safeText(emp.name)}</td><td class="px-4 py-2.5 text-center">${orders.filter(o=>o.salesperson_id===emp.id).length}</td><td class="px-4 py-2.5 text-right">${formatMoney(sales)}</td><td class="px-4 py-2.5 text-right">${formatMoney(itemC)}</td><td class="px-4 py-2.5 text-right text-emerald-600">${formatMoney(tierC)}</td><td class="px-5 py-2.5 text-right font-bold text-brand-600">${formatMoney(allC)}</td></tr>`;}).join('');document.getElementById('comm-total-sales').textContent=formatMoney(totSales);document.getElementById('comm-total-comm').textContent=formatMoney(totComm);document.getElementById('comm-order-count').textContent=orders.length;document.getElementById('commissions-body').innerHTML=orders.map(o=>`<tr><td class="px-4 py-3 text-brand-600 font-medium">${safeText(o.order_code)}</td><td class="px-3 py-3">${o.created_at.slice(0,10)}</td><td class="px-3 py-3">${safeText(o.salesperson_name)}</td><td class="px-3 py-3">${safeText(o.customer_name||'—')}</td><td class="px-3 py-3 text-right">${formatMoney(o.total_amount)}</td><td class="px-3 py-3 text-right">${formatMoney((state.orderItems[o.id]||[]).reduce((a,b)=>a+(Number(b.commission_amount)||0),0))}</td><td class="px-4 py-3 text-center"><button onclick="showOrderDetail('${o.id}')" class="text-brand-600">Xem</button></td></tr>`).join('');}
@@ -682,7 +934,7 @@ function renderEmployees(){
       <td class="px-4 py-3 text-right">${formatMoney(emp.allowance)}</td>
       <td class="px-4 py-3 text-center">${emp.status==='active'?'Làm':'Nghỉ'}</td>
       <td class="px-4 py-3 text-center whitespace-nowrap">
-        ${admin?`${!emp.authUserId?`<button onclick="openGrantAccountModal('${emp.id}')" class="text-emerald-600 hover:text-emerald-800 px-1.5" title="Cấp tài khoản"><i class="fa-solid fa-key"></i></button>`:''}<button onclick="openEmployeeModal(state.employees.find(x=>x.id==='${emp.id}'))" class="text-brand-600 hover:text-brand-800 px-1.5" title="Sửa"><i class="fa-solid fa-pen"></i></button><button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:text-rose-800 px-1.5" title="Xóa"><i class="fa-solid fa-trash"></i></button>`:'—'}
+        ${admin?`${!emp.authUserId?`<button onclick="openGrantAccountModal('${emp.id}')" class="text-emerald-600 hover:text-emerald-800 px-1.5" title="Cấp tài khoản"><i class="fa-solid fa-key"></i></button>`:''}<button onclick="openPermissionsModal('${emp.id}')" class="text-amber-600 hover:text-amber-800 px-1.5" title="Phân quyền"><i class="fa-solid fa-shield-halved"></i></button><button onclick="openEmployeeModal(state.employees.find(x=>x.id==='${emp.id}'))" class="text-brand-600 hover:text-brand-800 px-1.5" title="Sửa"><i class="fa-solid fa-pen"></i></button><button onclick="deleteEmployee('${emp.id}')" class="text-rose-600 hover:text-rose-800 px-1.5" title="Xóa"><i class="fa-solid fa-trash"></i></button>`:'—'}
       </td>
     </tr>`;
   }).join('');
